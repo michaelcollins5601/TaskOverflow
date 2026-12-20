@@ -25,6 +25,8 @@ export function setupJournal(items, date, entry) {
   const stars = document.querySelector("#stars");
   const description = document.querySelector("#rating-description");
   let selected = new Set(entry.item_ids);
+  // Keep names for queued day edits, which contain just IDs and a rating.
+  const archived = new Map(Object.entries(entry.archived ?? {}));
   let rating = entry.rating;
   let loading = false;
 
@@ -51,6 +53,7 @@ export function setupJournal(items, date, entry) {
       const data = await read("/api/days/" + dayKey(target));
       date = target;
       selected = new Set(data.item_ids);
+      for (const [id, name] of Object.entries(data.archived ?? {})) archived.set(id, name);
       rating = data.rating;
       showDate();
       refreshChoices();
@@ -82,7 +85,12 @@ export function setupJournal(items, date, entry) {
       if (label) label.textContent = edited.name;
       return;
     }
-    choices.replaceChildren();
+    const chips = new Map();
+    function displayInOrder() {
+      // Map insertion order keeps the original list order for unmarked items.
+      const order = new Set([...selected, ...chips.keys()]);
+      choices.replaceChildren(...Array.from(order, id => chips.get(id)).filter(Boolean));
+    }
     for (const item of items) {
       if (item.finished && !selected.has(item.id)) continue;
       const chip = document.createElement("button");
@@ -97,12 +105,26 @@ export function setupJournal(items, date, entry) {
       chip.onclick = () => {
         if (loading) return;
         if (selected.has(item.id)) selected.delete(item.id);
-        else selected.add(item.id);
+        else selected = new Set([item.id, ...selected]);
         chip.setAttribute("aria-pressed", selected.has(item.id));
+        const focused = document.activeElement === chip;
+        displayInOrder();
+        if (focused) chip.focus({ preventScroll: true });
         persist();
       };
-      choices.append(chip);
+      chips.set(item.id, chip);
     }
+    for (const id of selected) {
+      if (!archived.has(id)) continue;
+      const record = document.createElement("span");
+      record.className = "chip archived";
+      record.title = "פעילות שנשמרה ביומן לאחר מחיקת המשימה";
+      const label = document.createElement("bdi");
+      label.textContent = archived.get(id);
+      record.append(icon("check"), label);
+      chips.set(id, record);
+    }
+    displayInOrder();
     document.querySelector("#journal-empty").hidden = !!choices.childElementCount;
   }
 
@@ -136,5 +158,9 @@ export function setupJournal(items, date, entry) {
   showDate();
   refreshChoices();
   showRating();
-  return refreshChoices;
+  function itemsDeleted(removed) {
+    for (const item of removed) archived.set(item.id, item.name);
+    refreshChoices();
+  }
+  return { refreshChoices, itemsDeleted };
 }
