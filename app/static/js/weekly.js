@@ -98,6 +98,12 @@ function showMatrix(days, items, categories, goals) {
   const body = find("tbody");
   body.replaceChildren();
   const live = new Set(items.map(item => item.id));
+  const entries = [];
+  function orderRows() {
+    // Preserve the journal order within each group, even after removing a goal.
+    const ranked = [...entries].sort((a, b) => goals.hasTarget(b.id) - goals.hasTarget(a.id));
+    body.replaceChildren(...ranked.map(entry => entry.row));
+  }
   for (const [id, name] of rows) {
     const row = element("tr");
     const label = element("th");
@@ -109,7 +115,7 @@ function showMatrix(days, items, categories, goals) {
       const cell = element("td");
       const dot = element("span");
       dot.className = marked ? "marked" : "unmarked";
-      dot.tabIndex = body.childElementCount === 0 && row.children.length === 1 ? 0 : -1;
+      dot.tabIndex = -1;
       dot.setAttribute("role", "img");
       const hint = dayLabel(day);
       describe(dot, [name, hint, t(marked ? "marked" : "unmarked")].join(" · "), hint);
@@ -118,11 +124,13 @@ function showMatrix(days, items, categories, goals) {
     }
     const goal = element("td");
     goal.className = "goal-cell";
-    if (live.has(id)) goal.append(goals.button(id, name, row.querySelectorAll(".marked").length));
+    if (live.has(id)) goal.append(goals.button(id, name, row.querySelectorAll(".marked").length, orderRows));
     else goal.textContent = "—";
     row.append(goal);
-    body.append(row);
+    entries.push({ id, row });
   }
+  orderRows();
+  if (entries.length) body.querySelector("span[data-help]").tabIndex = 0;
   matrix.scrollTop = 0;
 }
 
@@ -227,7 +235,6 @@ export function setupWeekly(items, categories, selectedDay) {
       find("#week-range").textContent = rangeLabel(days);
       content.hidden = false;
       showStats(days);
-      showFocus(data.focus ?? []);
       goals.load(data);
       showMatrix(days, items, categories, goals);
       showBars(days);
@@ -301,27 +308,4 @@ export function setupWeekly(items, categories, selectedDay) {
       save();
     }
   };
-}
-
-function showFocus(entries) {
-  const section = find("#week-focus");
-  section.hidden = !entries.length;
-  const format = ms => {
-    const seconds = Math.floor(ms / 1000);
-    const units = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
-    return units.map(n => String(n).padStart(2, "0")).join(":");
-  };
-  section.querySelector("strong").textContent = format(entries.reduce((sum, e) => sum + e.milliseconds, 0));
-  const list = section.querySelector("ul");
-  list.replaceChildren();
-  for (const entry of entries) {
-    const row = element("li");
-    const bar = element("progress");
-    bar.max = entries[0].milliseconds;
-    bar.value = entry.milliseconds;
-    bar.setAttribute("aria-hidden", "true");
-    row.append(element("bdi", entry.activity_name ?? t("unlinkedTime")), bar,
-      element("bdi", format(entry.milliseconds)));
-    list.append(row);
-  }
 }

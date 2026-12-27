@@ -19,17 +19,31 @@ export function weeklyGoals(dialog) {
     return edit ?? original(id);
   }
 
-  function choose(target, mode = scope()) {
-    const { id, button, draw } = active;
+  function stage(target, mode) {
+    const { id, draw } = active;
     const initial = original(id);
     if ((mode === initial.scope && target === initial.target) ||
         (mode === "inherit" && initial.scope === "recurring")) {
       edits.delete(id);
     } else {
-      edits.set(id, { scope: mode, target });
+      const edit = { scope: mode, target };
+      if (mode === "once" && target && initial.scope === "recurring" && initial.target) {
+        edit.convert_recurring = true;
+      }
+      edits.set(id, edit);
     }
     draw();
+  }
+
+  function choose(target, mode = scope()) {
+    const { id, button, orderRows } = active;
+    const hadTarget = !!value(id).target;
+    stage(target, mode);
     picker.hidePopover();
+    if (hadTarget !== !!value(id).target) {
+      orderRows();
+      button.scrollIntoView({ block: "nearest" });
+    }
     button.focus({ preventScroll: true });
   }
 
@@ -49,17 +63,23 @@ export function weeklyGoals(dialog) {
     for (const option of choices.children) {
       option.setAttribute("aria-pressed", Number(option.textContent) === target);
     }
-    inherit.hidden = selected.scope !== "once";
+    inherit.hidden = selected.scope !== "once" || (!selected.target && !recurring(id));
     remove.hidden = !target && !selected.target;
   }
-  picker.onchange = highlight;
+  picker.onchange = () => {
+    const { target } = value(active.id);
+    if (target) stage(target, scope());
+    highlight();
+  };
 
   function open(editor) {
     active = editor;
     const { id, name, button } = editor;
     dialog.querySelector("#week-tip").hidden = true;
     picker.querySelector("strong").textContent = name;
-    picker.querySelector(`input[value="${value(id).scope}"]`).checked = true;
+    const selected = value(id);
+    const mode = selected.target ? selected.scope : "once";
+    picker.querySelector(`input[value="${mode}"]`).checked = true;
     highlight();
     picker.showPopover({ source: button });
     const box = button.getBoundingClientRect();
@@ -84,7 +104,7 @@ export function weeklyGoals(dialog) {
   window.addEventListener("resize", dismiss);
   dialog.addEventListener("close", dismiss);
 
-  function button(id, name, count) {
+  function button(id, name, count, orderRows) {
     const control = document.createElement("button");
     control.className = "weekly-goal";
     control.setAttribute("aria-controls", picker.id);
@@ -108,7 +128,7 @@ export function weeklyGoals(dialog) {
       bar.setAttribute("aria-hidden", "true");
       control.append(text, bar);
     }
-    control.onclick = () => open({ id, name, button: control, draw });
+    control.onclick = () => open({ id, name, button: control, draw, orderRows });
     draw();
     return control;
   }

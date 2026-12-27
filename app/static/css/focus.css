@@ -22,12 +22,12 @@ body:has(#focus-mode[open]) { overflow: hidden; }
   padding: 12px clamp(16px, 4vw, 60px);
   border-bottom: 1px solid var(--line);
 }
-#focus-mode :is(h2, #focus-back, .focus-notes label, #focus-parent, #focus-finish), #week-focus h3 {
+#focus-mode :is(h2, #focus-back, .focus-notes label, #focus-parent, #focus-finish) {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-#focus-mode :is(h2, label) svg, #week-focus h3 svg { color: var(--green); }
+#focus-mode :is(h2, label) svg svg { color: var(--green); }
 #focus-back { color: var(--green); font-weight: 650; padding: 7px; }
 html[dir="ltr"] #focus-back svg { transform: scaleX(-1); }
 #focus-back:hover, #focus-finish:hover { background: var(--tint); }
@@ -143,12 +143,6 @@ html[dir="ltr"] #focus-back svg { transform: scaleX(-1); }
 #focus-details { text-align: start; padding: 8px; }
 #focus-details summary { font-weight: 600; color: var(--green); }
 #focus-details p { white-space: pre-wrap; }
-#week-focus { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
-#week-focus h3 { font-size: 1.25rem; }
-#week-focus ul { list-style: none; padding: 0; margin: 12px 0; }
-#week-focus li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: center; gap: 14px; padding: 4px 0; }
-#week-focus progress { width: 100%; height: 12px; }
-#week-focus { font-variant-numeric: tabular-nums; }
 @media (max-width: 680px) {
   #focus-mode h2 { font-size: 1.15rem; }
   #focus-mode > header { padding: 8px; gap: 4px; }
@@ -156,5 +150,4 @@ html[dir="ltr"] #focus-back svg { transform: scaleX(-1); }
   .focus-body { width: 90%; }
   .focus-work { grid-template-columns: 100%; gap: 22px; }
   .focus-work .subtasks, .focus-notes { padding: 0; border: 0; }
-  #week-focus li { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; }
 }

@@ -54,8 +54,6 @@ export const messages = {
   dailyPrompt: ["מה כדאי לזכור מהיום?", "What would you like to remember?"],
   weeklyShort: ["שבועי", "Weekly"],
   focusMode: ["מצב פוקוס", "Focus mode"],
-  focusTime: ["זמן ריכוז לפי פעילות", "Focus time by activity"],
-  unlinkedTime: ["ללא פעילות מקושרת", "No linked activity"],
   backJournal: ["חזרה ליומן", "Back to journal"],
   focusDuration: ["משך הריכוז בדקות", "Focus length in minutes"],
   short25: ["25 דק׳", "25 min"],

@@ -71,6 +71,18 @@ class WeekTests(AppTest):
         self.client.delete("/api/items/" + item)
         self.assertEqual(self.client.get(first).json()["goals"], {})
 
+    def test_converting_new_recurring_goal_to_this_week_only(self):
+        item = self.add_item()
+        path = "/api/weeks/2026-12-20"
+        for scope in ("recurring", "once"):
+            goal = {"scope": scope, "target": 5}
+            if scope == "once":
+                goal["convert_recurring"] = True
+            response = self.client.put(path, json={"goals": {item: goal}})
+            self.assertEqual(response.status_code, 204)
+        self.assertEqual(self.client.get(path).json()["goals"][item], {"scope": "once", "target": 5})
+        self.assertNotIn(item, self.client.get("/api/weeks/2026-12-27").json()["goals"])
+
     def test_invalid_goals_do_not_change_reflection(self):
         path = "/api/weeks/2026-12-20"
         item = self.add_item()

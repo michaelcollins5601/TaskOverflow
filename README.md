@@ -110,7 +110,7 @@ The app opens in Hebrew by default. Select **EN** at the top for English. A new 
 - Open **Weekly summary** beside the journal title to review the Sunday through Saturday containing the selected day. The arrows change weeks without moving the daily journal.
 - Completed tasks count daily plan entries on their current dates. Average rating excludes unrated days. An active day has at least one activity marked in the journal.
 - Hover, tap or use keyboard focus to inspect a day in the rating chart or activity table. Use arrow keys to move between cells. Recorded activities appear first, including those later deleted.
-- Select a **Weekly goal** cell to set a target of 1–7 marked days for an activity. Choose **This week onward** for a recurring target or **This week only** for an exception, then select the number of days. A check appears when the target is met. You can remove a goal or restore the recurring target from the same cell. Save the summary to apply your changes.
+- Select a **Weekly goal** cell to set a target of 1–7 marked days for an activity. New targets default to **This week only**. Choose **This week onward** to repeat a target. Changing the scope keeps the selected number of days. A check appears when the target is met. You can remove a goal or restore the recurring target from the same cell. Save the summary to apply your changes.
 - Expand **View daily summaries** to read the seven daily entries without leaving your draft. Use **Save** or Ctrl/Cmd+Enter to store the personal reflection for that week.
 
 </details>

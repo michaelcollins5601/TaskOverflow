@@ -57,10 +57,14 @@ class Goal(BaseModel):
     target: StrictInt | None = Field(ge=1, le=7)
 
 
+class GoalEdit(Goal):
+    convert_recurring: bool = False
+
+
 class WeekEdit(BaseModel):
     model_config = ConfigDict(extra="forbid")
     note: str = Field(default="", max_length=10000)
-    goals: dict[UUID, Goal] = Field(default_factory=dict)
+    goals: dict[UUID, GoalEdit] = Field(default_factory=dict)
 
 
 class Week(Reflection):
@@ -151,6 +155,12 @@ def save_week(day: date, edit: WeekEdit, db: Database) -> None:
                 "DELETE FROM weekly_goals WHERE item_id = ? AND start = ? AND recurring = 0",
                 (item, start),
             )
+            if goal.scope == "once" and goal.convert_recurring and goal.target:
+                # Earlier standing goals still apply after this week's exception.
+                db.execute(
+                    "DELETE FROM weekly_goals WHERE item_id = ? AND start = ? AND recurring = 1 AND target IS NOT NULL",
+                    (item, start),
+                )
             if goal.scope != "inherit":
                 db.execute(
                     """INSERT INTO weekly_goals (item_id, start, recurring, target) VALUES (?, ?, ?, ?)
