@@ -87,14 +87,16 @@ class DailyTask(BaseModel):
     details: str = Field(default="", max_length=50000)
     finished: StrictBool = False
     linked_id: UUID | None = None
+    focus_note: str = Field(default="", max_length=50000)
     subtasks: list[Subtask] = Field(default_factory=list)
 
 
 @router.get("/{day}/plan")
 def read_plan(day: date, db: Database) -> list[DailyTask]:
     rows = db.execute(
-        "SELECT id, name, details, finished, linked_id, subtasks FROM daily_tasks "
-        "WHERE day = ? ORDER BY position, rowid", (day.isoformat(),)
+        "SELECT id, name, details, finished, linked_id, subtasks, COALESCE(n.note, '') AS focus_note "
+        "FROM daily_tasks d LEFT JOIN focus_notes n ON n.day = d.day AND n.task_id = d.id "
+        "WHERE d.day = ? ORDER BY d.position, d.rowid", (day.isoformat(),)
     )
     return [
         DailyTask(**{**row, "finished": bool(row["finished"]), "subtasks": json.loads(row["subtasks"])})
@@ -136,6 +138,13 @@ def save_daily_task(day: date, task_id: UUID, task: DailyTask, db: Database) -> 
              str(task.linked_id) if task.linked_id else None,
              json.dumps([step.model_dump() for step in task.subtasks], ensure_ascii=False), day.isoformat()),
         )
+
+        if "focus_note" in task.model_fields_set:
+            db.execute(
+                """INSERT INTO focus_notes (day, task_id, note) VALUES (?, ?, ?)
+                   ON CONFLICT(day, task_id) DO UPDATE SET note = excluded.note""",
+                (day.isoformat(), str(task_id), task.focus_note),
+            )
 
 
 @router.delete("/{day}/plan/{task_id}", status_code=204)

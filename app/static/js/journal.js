@@ -1,3 +1,4 @@
+import { setupWeekly } from "./weekly.js";
 import { setupCalendar } from "./calendar.js";
 import { categoryLabel, t, locale } from "./i18n.js";
 import { setupPlan } from "./plan.js";
@@ -31,6 +32,7 @@ export function setupJournal(items, date, entry, categories, dailyTasks) {
   const archived = new Map(Object.entries(entry.archived ?? {}));
   let rating = entry.rating;
   let loading = false;
+  setupWeekly(items, categories, () => loading || plan.moving ? null : time.dateTime);
 
   function persist() {
     save("/api/days/" + dayKey(date), { rating, item_ids: [...selected], note: note.value });

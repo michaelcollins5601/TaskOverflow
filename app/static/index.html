@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="/static/v2/css/base.css">
   <link rel="stylesheet" href="/static/v2/css/tasks.css">
   <link rel="stylesheet" href="/static/v2/css/journal.css">
+  <link rel="stylesheet" href="/static/v2/css/weekly.css">
+  <link rel="stylesheet" href="/static/v2/css/focus.css">
   <script type="module" src="/static/v2/js/main.js"></script>
 </head>
 <body>
@@ -68,6 +70,9 @@
     <section id="journal" aria-labelledby="journal-title">
       <header>
         <h2 id="journal-title"><span data-icon="calendar"></span><span data-text="journal"></span></h2>
+        <button id="open-week" aria-haspopup="dialog" aria-controls="weekly" data-aria-label="weekly" data-title="weekly">
+          <span data-icon="chart"></span><span data-text="weekly"></span><span data-text="weeklyShort"></span>
+        </button>
         <a class="jump" href="#tasks"><span data-text="toTasks"></span><span data-icon="up"></span></a>
       </header>
       <div class="date-controls">
@@ -126,6 +131,141 @@
       </div>
     </section>
   </main>
+  <dialog id="weekly" aria-labelledby="weekly-title">
+    <header class="week-header">
+      <h2 id="weekly-title"><span data-icon="calendar"></span><span data-text="weekly"></span></h2>
+      <div class="week-nav">
+        <button class="icon-button" id="week-prev" data-aria-label="prevWeek" data-title="prevWeek"><span data-icon="right"></span></button>
+        <strong id="week-range" aria-live="polite"></strong>
+        <button class="icon-button" id="week-next" data-aria-label="nextWeek" data-title="nextWeek"><span data-icon="left"></span></button>
+      </div>
+      <button class="icon-button" id="week-close" data-aria-label="closeWeek" autofocus><span data-icon="close"></span></button>
+    </header>
+    <p id="week-loading" role="status" data-text="loading" hidden></p>
+    <div id="week-error" role="alert" hidden>
+      <span></span>
+      <button data-text="retry"></button>
+    </div>
+    <div id="week-content" hidden>
+      <div class="week-stats">
+        <div id="week-tasks">
+          <span><i data-icon="check"></i><span data-text="weekTasks"></span></span>
+          <strong dir="ltr"></strong>
+          <progress data-aria-label="weekTasks"></progress>
+        </div>
+        <div id="week-average">
+          <span><i data-icon="star"></i><span data-text="weekAverage"></span></span>
+          <strong dir="ltr"></strong>
+        </div>
+        <div id="week-active">
+          <span><i data-icon="calendar"></i><span data-text="weekActive"></span></span>
+          <strong dir="ltr"></strong>
+        </div>
+      </div>
+      <div class="week-charts">
+        <section>
+          <h3 id="consistency-title" data-text="consistency"></h3>
+          <div id="week-matrix">
+            <table aria-labelledby="consistency-title">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="week-empty" data-text="noActivities" hidden></p>
+        </section>
+        <section>
+          <h3 id="bars-title" data-text="dailyRatings"></h3>
+          <div id="week-bars" role="group" aria-labelledby="bars-title"></div>
+        </section>
+      </div>
+      <section id="week-focus" hidden>
+        <header><h3><span data-icon="focus"></span><span data-text="focusTime"></span></h3><strong dir="ltr"></strong></header>
+        <ul></ul>
+      </section>
+      <div class="week-reflection">
+        <header>
+          <label for="week-note"><span data-icon="art"></span><span data-text="reflection"></span></label>
+          <button id="show-days" aria-expanded="false" aria-controls="week-days">
+            <span></span><span data-icon="down"></span>
+          </button>
+        </header>
+        <div id="week-days" hidden></div>
+        <textarea id="week-note" dir="auto" rows="3" maxlength="10000" data-placeholder="weekPrompt"></textarea>
+      </div>
+      <div class="editor-actions">
+        <button class="cancel" data-text="cancel"></button>
+        <button class="submit" data-text="save"></button>
+      </div>
+    </div>
+    <div id="goal-picker" popover="auto" role="group" aria-labelledby="goal-name">
+      <strong id="goal-name" dir="auto"></strong>
+      <div class="goal-scopes">
+        <label><input type="radio" name="scope" value="recurring"><span data-text="goalRecurring"></span></label>
+        <label><input type="radio" name="scope" value="once"><span data-text="goalOnce"></span></label>
+      </div>
+      <div data-text="goalDays"></div>
+      <div class="goal-options"></div>
+      <button class="goal-inherit" data-text="goalInherit"></button>
+      <button class="goal-remove" data-text="goalRemove"></button>
+    </div>
+    <div id="week-tip" aria-hidden="true" hidden></div>
+  </dialog>
+  <dialog id="focus-mode" aria-labelledby="focus-title">
+    <header>
+      <h2><span data-icon="focus"></span><span data-text="focusMode"></span></h2>
+      <button id="focus-back"><span data-text="backJournal"></span><span data-icon="left"></span></button>
+    </header>
+    <div class="focus-body">
+      <div id="focus-parent"><span data-icon="link"></span><bdi></bdi></div>
+      <h1 id="focus-title" dir="auto"></h1>
+      <div id="clock-ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47"></circle>
+          <circle cx="50" cy="50" r="47" pathLength="100"></circle>
+        </svg>
+        <div id="focus-clock" dir="ltr" role="timer"></div>
+        <span id="clock-caption"></span>
+      </div>
+      <div class="focus-options">
+        <div id="clock-mode" role="radiogroup" data-aria-label="focusDuration">
+          <label><input type="radio" name="duration" value="25" data-aria-label="minutes25" checked><span data-text="short25"></span></label>
+          <label><input type="radio" name="duration" value="45" data-aria-label="minutes45"><span data-text="short45"></span></label>
+          <label><input type="radio" name="duration" value="60" data-aria-label="minutes60"><span data-text="short60"></span></label>
+          <label data-title="customMinutes"><input type="radio" name="duration" value="custom" data-aria-label="customMinutes"><span data-icon="art"></span><span data-text="customTimer"></span></label>
+          <label data-title="unlimited"><input type="radio" name="duration" value="0" data-aria-label="unlimited"><span data-icon="infinity"></span><span data-text="unlimited"></span></label>
+        </div>
+        <label id="custom-duration" hidden>
+          <input id="clock-custom" type="number" min="1" max="1440" value="30" required data-aria-label="focusDuration">
+          <span data-text="minuteUnit"></span>
+        </label>
+      </div>
+      <div class="focus-controls">
+        <button id="clock-toggle" class="submit"></button>
+        <button id="clock-reset" class="add" data-aria-label="resetClock" data-title="resetClock"><span data-icon="reset"></span></button>
+      </div>
+      <div id="clock-alert" role="status"></div>
+      <form class="focus-work">
+      <section class="subtasks" aria-labelledby="focus-steps-title">
+        <header>
+          <h3 id="focus-steps-title" data-text="subtasks"></h3>
+          <output dir="ltr" hidden></output>
+        </header>
+        <ul></ul>
+        <div class="subtask-add">
+          <input name="step" maxlength="300" dir="auto" data-placeholder="addSubtask" data-aria-label="addSubtask">
+          <button type="button" class="add" data-aria-label="addSubtask"><span data-icon="plus"></span></button>
+        </div>
+      </section>
+        <div class="focus-notes">
+          <label for="focus-note"><span data-icon="art"></span><span data-text="focusNotes"></span></label>
+          <textarea id="focus-note" dir="auto" maxlength="50000" data-placeholder="focusHint"></textarea>
+          <small id="focus-saved"></small>
+        </div>
+      </form>
+      <details id="focus-details"><summary data-text="taskDetails"></summary><p dir="auto"></p></details>
+      <button id="focus-finish"><span data-icon="check"></span><span data-text="finishTask"></span></button>
+    </div>
+  </dialog>
   <dialog id="task-editor" data-aria-label="taskDetails">
     <form>
       <div class="task-category"></div>

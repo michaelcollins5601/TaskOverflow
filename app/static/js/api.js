@@ -37,7 +37,7 @@ function enqueue(edit) {
   // A new keystroke supersedes the last waiting snapshot for the same day.
   // Never replace a request already in flight.
   const last = pending.at(-1);
-  if (edit.path.startsWith("/api/days/") && last?.path === edit.path &&
+  if ((edit.path.startsWith("/api/days/") || edit.path.includes("/focus/")) && last?.path === edit.path &&
       (!busy || pending.length > 1)) {
     pending.pop();
   }
@@ -55,6 +55,7 @@ async function sendPending() {
       const { path, method, body } = pending[0];
       const response = await fetch(path, {
         method,
+        keepalive: path.includes("/focus/"),
         headers: body ? { "Content-Type": "application/json" } : {},
         body,
         signal: AbortSignal.timeout(10000),
@@ -120,10 +121,14 @@ export async function readPlan(path) {
   return [...tasks.values()];
 }
 
-// Finish any queued edits before the server changes the task's date.
-export async function moveDailyTask(path) {
+// Wait for a consistent journal before moving a task or calculating a week.
+export async function waitForWrites() {
   await busy;
   if (pending.length) throw new Error(t("pending"));
+}
+
+export async function moveDailyTask(path) {
+  await waitForWrites();
   const response = await fetch(path + "/next", {
     method: "POST", signal: AbortSignal.timeout(10000),
   });

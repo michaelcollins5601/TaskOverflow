@@ -1,3 +1,4 @@
+import { openFocus } from "./focus.js";
 import { moveDailyTask, remove, save } from "./api.js";
 import { confirmDeletion } from "./deletion.js";
 import { locale, t } from "./i18n.js";
@@ -107,6 +108,17 @@ export function setupPlan(items, categories, time, tasks) {
       } else {
         task.linked_id = null;
       }
+      const focus = document.createElement("button");
+      focus.className = "start-focus icon-button";
+      focus.dataset.tip = t("focusMode");
+      focus.setAttribute("aria-label", t("focusMode") + " · " + task.name);
+      focus.setAttribute("aria-haspopup", "dialog");
+      focus.append(icon("focus"));
+      focus.onclick = () => openFocus(task, parent, path(task), () => {
+        render();
+        list.children[tasks.indexOf(task)].querySelector(".plan-name").focus({ preventScroll: true });
+      });
+      row.append(focus);
       const move = document.createElement("button");
       move.type = "button";
       move.className = "next-day icon-button";

@@ -1,7 +1,7 @@
 import { t } from "./i18n.js";
 import { icon } from "./icons.js";
 
-export function editSubtasks(form, original = []) {
+export function editSubtasks(form, original = [], onChange) {
   const section = form.querySelector(".subtasks");
   const list = section.querySelector("ul");
   const count = section.querySelector("output");
@@ -23,6 +23,7 @@ export function editSubtasks(form, original = []) {
     checkbox.onchange = () => {
       step.finished = checkbox.checked;
       progress();
+      onChange?.(steps.slice());
     };
     const text = document.createElement("bdi");
     text.textContent = step.name;
@@ -37,6 +38,7 @@ export function editSubtasks(form, original = []) {
       steps.splice(steps.indexOf(step), 1);
       row.remove();
       progress();
+      onChange?.(steps.slice());
       (next?.querySelector("input") ?? input).focus();
     };
     row.append(label, remove);
@@ -51,6 +53,7 @@ export function editSubtasks(form, original = []) {
       append(step);
       input.value = "";
       progress();
+      onChange?.(steps.slice());
     }
     input.focus();
     input.scrollIntoView({ block: "nearest" });

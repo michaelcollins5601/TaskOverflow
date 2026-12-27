@@ -97,7 +97,7 @@ class PlanTests(AppTest):
         parent = self.add_item()
         plan = TODAY + "/plan"
         task = {"id": str(uuid4()), "name": "Read", "details": "One\nTwo", "finished": True,
-                "linked_id": parent, "subtasks": [{"name": "Review", "finished": False}]}
+                "focus_note": "Focus", "linked_id": parent, "subtasks": [{"name": "Review", "finished": False}]}
         path = plan + "/" + task["id"]
         for _ in range(2):
             self.assertEqual(self.client.put(path, json=task).status_code, 204)
@@ -132,7 +132,7 @@ class PlanTests(AppTest):
     def test_move_to_next_day_preserves_progress_and_links_on_retry(self):
         parent = self.add_item()
         task = {"id": str(uuid4()), "name": "Study", "details": "Lesson 1", "finished": False,
-                "linked_id": parent, "subtasks": [{"name": "Read", "finished": True}]}
+                "focus_note": "Focus", "linked_id": parent, "subtasks": [{"name": "Read", "finished": True}]}
         for source, target in [("2028-02-29", "2028-03-01"), ("2028-12-31", "2029-01-01")]:
             plan = f"/api/days/{source}/plan"
             next_plan = f"/api/days/{target}/plan"

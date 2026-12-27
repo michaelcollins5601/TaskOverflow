@@ -95,6 +95,27 @@ The app opens in Hebrew by default. Select **EN** at the top for English. A new 
 </details>
 
 <details>
+<summary>Focus mode</summary>
+
+- Select the target icon next to a daily task. Choose 25, 45 or 60 minutes, enter a custom duration, or choose **Stopwatch**. Select **Start** to begin.
+- Pause to exclude breaks. Reset clears the display and keeps logged time. Returning to the journal stops the timer. Only **Complete task** marks the daily task done.
+- Notes save separately from the description. Subtasks stay in sync with the daily task.
+- **Weekly summary** shows total time and a breakdown by linked activity, including a separate unlinked group. Time is recorded on the local date worked, split at midnight. Running timers continue in background tabs. Checkpoints save every five seconds while active and on pause or exit.
+
+</details>
+
+<details>
+<summary>Weekly summaries</summary>
+
+- Open **Weekly summary** beside the journal title to review the Sunday through Saturday containing the selected day. The arrows change weeks without moving the daily journal.
+- Completed tasks count daily plan entries on their current dates. Average rating excludes unrated days. An active day has at least one activity marked in the journal.
+- Hover, tap or use keyboard focus to inspect a day in the rating chart or activity table. Use arrow keys to move between cells. Recorded activities appear first, including those later deleted.
+- Select a **Weekly goal** cell to set a target of 1–7 marked days for an activity. Choose **This week onward** for a recurring target or **This week only** for an exception, then select the number of days. A check appears when the target is met. You can remove a goal or restore the recurring target from the same cell. Save the summary to apply your changes.
+- Expand **View daily summaries** to read the seven daily entries without leaving your draft. Use **Save** or Ctrl/Cmd+Enter to store the personal reflection for that week.
+
+</details>
+
+<details>
 <summary>Language and appearance</summary>
 
 - Switch languages with **EN** or **עב** at the top. The browser remembers the choice. Built-in categories have localized labels. Custom names and notes keep their original text.
