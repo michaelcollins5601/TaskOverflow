@@ -16,3 +16,5 @@ output/
 /DESIGN.md
 /PLAN.md
 /PRODUCT.md
+
+.venv-mcp/

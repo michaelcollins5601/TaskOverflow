@@ -163,3 +163,31 @@ After setup, run the tests with temporary databases.
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m unittest -v
 ```
+
+## Optional local Codex integration (macOS and Linux)
+
+Keep the Task Manager API running on 127.0.0.1:8765. Codex launches a separate
+stdio process for the nine chat tools. The bridge opens no listening port.
+Information returned by tools becomes part of your Codex conversation.
+
+Run once from the project directory with the Codex CLI installed. This registers
+the server for your user across projects. Repeat registration if the folder moves.
+
+```sh
+python3 -m venv .venv-mcp
+.venv-mcp/bin/python -m pip install -r requirements-mcp.txt
+codex mcp add task_manager -- "$(pwd -P)/.venv-mcp/bin/python" -I "$(pwd -P)/task_manager_mcp.py"
+codex mcp get task_manager
+```
+
+Start a new Codex conversation and ask “What is on my daily plan today?”
+You can search and edit tasks, complete or reopen them, move unfinished daily
+tasks to the next day, list categories, read or update the journal and review
+a Sunday-to-Saturday summary. Weekly summaries omit notes by default.
+Completing a daily task leaves its linked general task open. No deletion tool
+is exposed. Refresh an already open browser tab after chat edits. Avoid editing
+the same record simultaneously because the API saves whole records.
+
+Run `.venv-mcp/bin/python tests/mcp_integration.py` with both virtual environments
+installed to exercise the tools against a temporary database.
+Remove the registration with `codex mcp remove task_manager`.
