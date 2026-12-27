@@ -1,3 +1,5 @@
+import sqlite3
+from contextlib import closing
 from uuid import uuid4
 
 from .support import AppTest
@@ -79,3 +81,45 @@ class CategoryTests(AppTest):
             result = self.client.patch("/api/categories", json={"name": old, "new_name": new})
             self.assertEqual(result.status_code, status)
             self.assertEqual(self.categories(), initial)
+
+    def icons(self, client):
+        rows = client.get("/api/categories?include_icons=true").json()
+        return {row["name"]: row["icon"] for row in rows}
+
+    def test_icon_survives_task_saves_rename_and_restart(self):
+        path = f"/api/items/{uuid4()}"
+        data = {"name": "Photo", "group_name": "Travel", "new_category_icon": "camera"}
+        self.assertEqual(self.client.put(path, json=data).status_code, 200)
+        self.assertEqual(self.icons(self.client)["Travel"], "camera")
+        edit = {"name": "Travel", "new_name": "Travel", "icon": "plane"}
+        self.assertEqual(self.client.patch("/api/categories", json=edit).status_code, 204)
+        self.client.put(path, json=data)
+        self.assertEqual(self.icons(self.client)["Travel"], "plane")
+        rename = {"name": "Travel", "new_name": "Trips"}
+        self.assertEqual(self.client.patch("/api/categories", json=rename).status_code, 204)
+        with self.open_app() as client:
+            self.assertEqual(self.icons(client)["Trips"], "plane")
+            self.assertEqual(client.get("/api/items").json()[0]["group_name"], "Trips")
+
+    def test_invalid_icon_changes_nothing(self):
+        before = self.icons(self.client)
+        edit = {"name": "אישי", "new_name": "New", "icon": "unknown"}
+        self.assertEqual(self.client.patch("/api/categories", json=edit).status_code, 422)
+        data = {"name": "Test", "group_name": "New", "new_category_icon": "unknown"}
+        self.assertEqual(self.client.put(f"/api/items/{uuid4()}", json=data).status_code, 422)
+        self.assertEqual(self.icons(self.client), before)
+        self.assertEqual(self.client.get("/api/items").json(), [])
+
+    def test_upgrade_keeps_custom_and_default_icons_without_reseeding(self):
+        self.add_item()
+        self.remove("אישי", [])
+        names = self.categories()
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("ALTER TABLE categories DROP COLUMN icon")
+            db.execute("ALTER TABLE items DROP COLUMN details")
+            db.execute("PRAGMA user_version = 3")
+        with self.open_app() as client:
+            icons = self.icons(client)
+            self.assertEqual(list(icons), names)
+            self.assertEqual(icons["נגינה"], "music")
+            self.assertEqual(icons["בדיקה"], "folder")

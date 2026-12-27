@@ -2,7 +2,7 @@ import { t } from "./i18n.js";
 const error = document.querySelector("#error");
 const retry = error.querySelector("button");
 const pending = [];
-let busy = false;
+let busy = null;
 
 export async function read(path) {
   // A day can be reopened before its last edit reaches SQLite.
@@ -45,8 +45,11 @@ function enqueue(edit) {
   if (!busy && error.hidden) flush();
 }
 
-async function flush() {
-  busy = true;
+function flush() {
+  busy = sendPending();
+}
+
+async function sendPending() {
   try {
     while (pending.length) {
       const { path, method, body } = pending[0];
@@ -62,7 +65,7 @@ async function flush() {
   } catch {
     showError("saveError", flush);
   } finally {
-    busy = false;
+    busy = null;
   }
 }
 
@@ -88,15 +91,37 @@ export async function deleteCategory(name, items) {
   if (!response.ok) throw new Error(t("deleteError"));
 }
 
-export async function renameCategory(name, newName) {
+export async function updateCategory(name, newName, icon) {
   if (pending.length) throw new Error(t("pending"));
   const response = await fetch("/api/categories", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, new_name: newName }),
+    body: JSON.stringify({ name, new_name: newName, icon }),
     signal: AbortSignal.timeout(10000),
   });
   if (response.status === 409) throw new Error(t("duplicate"));
   if (response.status === 404) throw new Error(t("missing"));
   if (!response.ok) throw new Error(t("renameError"));
+}
+
+// Include writes that may still be in flight when returning to a date.
+export async function readPlan(path) {
+  const edits = pending.filter(edit => edit.path.startsWith(path + "/"));
+  const tasks = new Map((await read(path)).map(task => [task.id, task]));
+  for (const edit of edits) {
+    const id = edit.path.slice(path.length + 1);
+    if (edit.method === "DELETE") tasks.delete(id);
+    else tasks.set(id, JSON.parse(edit.body));
+  }
+  return [...tasks.values()];
+}
+
+// Finish any queued edits before the server changes the task's date.
+export async function moveDailyTask(path) {
+  await busy;
+  if (pending.length) throw new Error(t("pending"));
+  const response = await fetch(path + "/next", {
+    method: "POST", signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(t("moveDailyError"));
 }

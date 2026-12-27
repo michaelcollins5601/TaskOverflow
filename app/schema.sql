@@ -37,3 +37,22 @@ END;
 CREATE TABLE IF NOT EXISTS categories (
     name TEXT PRIMARY KEY NOT NULL CHECK (length(name) BETWEEN 1 AND 50)
 );
+
+CREATE TABLE IF NOT EXISTS subtasks (
+    item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 300),
+    finished INTEGER NOT NULL CHECK (finished IN (0, 1)),
+    PRIMARY KEY (item_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS daily_tasks (
+    day TEXT NOT NULL,
+    id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    details TEXT NOT NULL,
+    finished INTEGER NOT NULL CHECK (finished IN (0, 1)),
+    linked_id TEXT REFERENCES items(id) ON DELETE SET NULL,
+    subtasks TEXT NOT NULL,
+    PRIMARY KEY (day, id)
+);

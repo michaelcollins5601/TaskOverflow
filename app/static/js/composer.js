@@ -1,8 +1,5 @@
-import { categoryLabel, t } from "./i18n.js";
-export const groupIcons = new Map([
-  ["אישי", "home"], ["עבודה", "work"], ["לימודים ותרגול", "book"],
-  ["יצירה וספרות", "art"], ["ספורט וכושר", "sport"], ["נגינה", "music"],
-]);
+import { categoryExists, categoryLabel, t } from "./i18n.js";
+import { iconPicker } from "./icon-picker.js";
 
 export function setupComposer(items, categories, onCreate, onDeleteCategory, onRename) {
   const add = document.querySelector("#add");
@@ -12,10 +9,14 @@ export function setupComposer(items, categories, onCreate, onDeleteCategory, onR
   const cancel = form.querySelector(".cancel");
   const trash = form.querySelector("#remove-category");
   const rename = form.querySelector("#rename-category");
+  const picker = iconPicker();
+  form.querySelector(".submit").before(picker);
   let opener = add;
 
   function showSelection() {
     custom.hidden = Boolean(group.value);
+    picker.hidden = custom.hidden;
+    custom.setCustomValidity("");
     custom.required = !custom.hidden;
     // Empty and completed groups have no visible list header.
     trash.hidden = group.hidden || !group.value ||
@@ -28,7 +29,7 @@ export function setupComposer(items, categories, onCreate, onDeleteCategory, onR
   }
 
   function fillOptions(name) {
-    group.replaceChildren(...Array.from(categories, value => new Option(categoryLabel(value, categories), value)));
+    group.replaceChildren(...Array.from(categories.keys(), value => new Option(categoryLabel(value, categories), value)));
     group.add(new Option(t("newCategory"), ""));
     group.value = name === "" || categories.has(name) ? name : group.options[0].value;
     showSelection();
@@ -58,6 +59,7 @@ export function setupComposer(items, categories, onCreate, onDeleteCategory, onR
     showSelection();
     if (!custom.hidden) custom.focus();
   };
+  custom.oninput = () => custom.setCustomValidity("");
   add.onclick = () => showForm();
   cancel.onclick = () => {
     hideForm();
@@ -72,9 +74,13 @@ export function setupComposer(items, categories, onCreate, onDeleteCategory, onR
     const groupName = group.value || custom.value.trim();
     if (!name) return task.focus();
     if (!groupName) return custom.focus();
+    if (!group.value && categoryExists(groupName, categories)) {
+      custom.setCustomValidity(t("duplicate"));
+      return custom.reportValidity();
+    }
+    const symbol = group.value ? undefined : form.elements.categoryIcon.value;
     hideForm();
-    categories.add(groupName);
-    onCreate(name, groupName);
+    onCreate(name, groupName, symbol);
   };
 
   function keepDraft() {

@@ -1,6 +1,7 @@
 import { setupCalendar } from "./calendar.js";
 import { categoryLabel, t, locale } from "./i18n.js";
-import { read, save } from "./api.js";
+import { setupPlan } from "./plan.js";
+import { read, readPlan, save } from "./api.js";
 import { icon } from "./icons.js";
 
 const describeRating = value => t("rating" + value);
@@ -11,11 +12,12 @@ export function dayKey(date) {
   return [String(date.getFullYear()).padStart(4, "0"), pad(date.getMonth() + 1), pad(date.getDate())].join("-");
 }
 
-export function setupJournal(items, date, entry, categories) {
+export function setupJournal(items, date, entry, categories, dailyTasks) {
   const journal = document.querySelector("#journal");
   const time = journal.querySelector("time");
   const chooseDate = journal.querySelector("#choose-date");
 
+  const plan = setupPlan(items, categories, time, dailyTasks);
   const today = document.querySelector("#today");
   const error = document.querySelector("#day-error");
   const choices = document.querySelector("#choices");
@@ -46,13 +48,16 @@ export function setupJournal(items, date, entry, categories) {
   }
 
   async function openDay(target) {
-    if (loading) return;
+    if (loading || plan.moving) return;
     loading = true;
+    plan.setLoading(true);
     note.readOnly = true;
     error.hidden = true;
     journal.setAttribute("aria-busy", "true");
     try {
-      const data = await read("/api/days/" + dayKey(target));
+      const path = "/api/days/" + dayKey(target);
+      const [data, tasks] = await Promise.all([read(path), readPlan(path + "/plan")]);
+      plan.load(tasks);
       date = target;
       selected = new Set(data.item_ids);
       for (const [id, name] of Object.entries(data.archived ?? {})) archived.set(id, name);
@@ -68,6 +73,7 @@ export function setupJournal(items, date, entry, categories) {
     } finally {
       journal.removeAttribute("aria-busy");
       loading = false;
+      plan.setLoading(false);
       note.readOnly = false;
     }
   }
@@ -88,15 +94,17 @@ export function setupJournal(items, date, entry, categories) {
     if (edited) {
       const label = choices.querySelector(`[data-id="${edited.id}"] bdi`);
       if (label) label.textContent = edited.name;
+      plan.rename(edited);
       return;
     }
+    plan.render();
     const chips = new Map();
     function displayInOrder() {
       // Map insertion order keeps the original list order for unmarked items.
       const order = new Set([...selected, ...chips.keys()]);
       choices.replaceChildren(...Array.from(order, id => chips.get(id)).filter(Boolean));
     }
-    const ranks = new Map([...categories].map((name, index) => [name, index]));
+    const ranks = new Map([...categories.keys()].map((name, index) => [name, index]));
     const ordered = [...items].sort((a, b) => ranks.get(a.group_name) - ranks.get(b.group_name));
     for (const item of ordered) {
       if (item.finished && !selected.has(item.id)) continue;

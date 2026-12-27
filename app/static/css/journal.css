@@ -71,10 +71,10 @@ html[dir="ltr"] #journal-calendar svg { transform: none; }
 #day-error button { text-decoration: underline; }
 #journal[aria-busy] { cursor: progress; }
 #journal[aria-busy] button { pointer-events: none; }
-.activities, .rating { padding-top: 24px; border-top: 1px solid light-dark(#c9ded5, #39564c); }
-.activities { padding-bottom: 28px; }
+#plan, .activities, .rating, .daily-note { padding-top: 18px; border-top: 1px solid light-dark(#c9ded5, #39564c); }
+#plan, .activities { padding-bottom: 18px; }
 #choices {
-  margin-top: 20px;
+  margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -84,12 +84,12 @@ html[dir="ltr"] #journal-calendar svg { transform: none; }
 .chip {
   background: var(--surface);
   border: 1px solid light-dark(#cadad2, #476358);
-  font-size: 1.0625rem;
+  font-size: .95rem;
   line-height: 1.35;
   font-weight: 500;
-  min-height: 42px;
+  min-height: 36px;
   max-width: 100%;
-  padding: 8px 20px;
+  padding: 6px 10px;
   border-radius: 13px;
 }
 .chip svg { display: none; width: 18px; height: 18px; stroke-width: 2.6; }
@@ -127,8 +127,8 @@ html[dir="ltr"] #journal-calendar svg { transform: none; }
   .chip { font-size: 1rem; }
 }
 
-.daily-note { margin-top: 22px; }
-.daily-note label { display: block; font-size: 1.125rem; font-weight: 650; margin-bottom: 8px; }
+.rating { padding-bottom: 18px; text-align: center; }
+.daily-note label { display: block; font-size: 1.375rem; font-weight: 700; margin-bottom: 12px; }
 #daily-note {
   display: block;
   width: 100%;
@@ -139,7 +139,114 @@ html[dir="ltr"] #journal-calendar svg { transform: none; }
   border-radius: 12px;
   padding: 10px 14px;
   resize: vertical;
-  min-height: 72px;
+  min-height: 114px;
 }
 #daily-note::placeholder { color: var(--muted); }
 #daily-note:placeholder-shown { direction: inherit; }
+
+#today { background: var(--hover); }
+#plan ul { list-style: none; padding: 0; margin: 10px 0 2px; }
+#plan li, .plan-progress { display: flex; align-items: center; gap: 8px; }
+.plan-progress { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-progress progress {
+  appearance: none;
+  width: clamp(44px, 7vw, 104px);
+  height: 8px;
+  border: 0;
+  background: var(--hover);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.plan-progress progress::-webkit-progress-bar { background: var(--hover); }
+.plan-progress progress::-webkit-progress-value { background: var(--green); border-radius: 9px; }
+.plan-progress progress::-moz-progress-bar { background: var(--green); border-radius: 9px; }
+#plan input { flex: none; width: 20px; height: 20px; cursor: pointer; margin: 0; }
+.plan-name { flex: 1; justify-content: start; text-align: start; min-height: 42px; font-weight: 500; padding: 5px; }
+.plan-name bdi { min-width: 0; }
+#plan input:checked + button { color: var(--muted); text-decoration: line-through; }
+.plan-name:hover, #add-daily:hover { background: var(--hover); }
+.plan-link {
+  color: var(--green);
+  background: light-dark(#cff2df, #204a3a);
+  max-width: 38%;
+  padding: 5px 8px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.plan-link svg { width: 16px; height: 16px; }
+.plan-link bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-link:hover { box-shadow: inset 0 0 0 1px var(--green); }
+#plan :is(.delete, .next-day) { width: 30px; flex: none; }
+#plan [data-tip] { position: relative; }
+#plan [data-tip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(240px, 70vw);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: .875rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+#plan .next-day:hover { background: var(--hover); }
+#plan .next-day svg { width: 20px; height: 20px; }
+html[dir="rtl"] .next-day svg { transform: scaleX(-1); }
+#plan-status { color: var(--green); font-size: .9375rem; }
+#plan-status:not(:empty) { padding-block: 6px; }
+@media (max-width: 420px) {
+  #plan li { gap: 4px; }
+  .plan-link { max-width: 30%; }
+}
+@media (hover: hover) {
+  #plan li:not(:hover, :focus-within) .delete { opacity: 0; }
+}
+#add-daily { color: var(--green); font-weight: 650; padding: 7px 4px; }
+.link-label { display: flex; align-items: center; gap: 6px; }
+.link-label svg { color: var(--green); width: 18px; }
+#task-editor [name="linked"] {
+  width: 100%;
+  background: var(--tint);
+  border-color: var(--line);
+  cursor: pointer;
+}
+#task-editor [name="linked"]:hover { border-color: var(--green); }
+@supports (appearance: base-select) {
+  #task-editor [name="linked"], #task-editor [name="linked"]::picker(select) {
+    appearance: base-select;
+  }
+  #task-editor [name="linked"]::picker-icon { color: var(--green); }
+  #task-editor [name="linked"]::picker(select) {
+    margin-block: 4px;
+    padding: 5px;
+    max-height: min(40dvh, 320px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(9 45 31 / 14%);
+  }
+  #task-editor [name="linked"] optgroup {
+    margin-top: 4px;
+    padding: 8px 10px 0;
+    border-top: 1px solid var(--line);
+    color: var(--green);
+    font-weight: 700;
+  }
+  #task-editor [name="linked"] option {
+    color: var(--ink);
+    font-weight: 400;
+    padding: 8px 10px;
+    border-radius: 7px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #task-editor [name="linked"] option:checked { background: var(--tint); color: var(--green); }
+  #task-editor [name="linked"] option:is(:hover, :focus) { background: var(--hover); }
+}
+#task-editor label { min-width: 0; grid-template-columns: minmax(0, 1fr); }

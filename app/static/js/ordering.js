@@ -16,10 +16,11 @@ export function setupOrdering(groups, items, categories, refresh) {
     let move;
     let focus;
     if (source.matches("section")) {
-      const order = [...categories];
+      const order = [...categories.keys()];
       insert(order, source.dataset.category, target.dataset.category, after);
+      const icons = new Map(categories);
       categories.clear();
-      for (const name of order) categories.add(name);
+      for (const name of order) categories.set(name, icons.get(name));
       focus = () => [...groups.children].find(s => s.dataset.category === source.dataset.category);
     } else {
       const task = items.find(item => item.id === source.dataset.id);
@@ -31,7 +32,7 @@ export function setupOrdering(groups, items, categories, refresh) {
       }
       focus = () => groups.querySelector(`[data-id="${task.id}"]`);
     }
-    save("/api/order", { categories: [...categories], item_ids: items.map(item => item.id), move });
+    save("/api/order", { categories: [...categories.keys()], item_ids: items.map(item => item.id), move });
     refresh();
     focus().querySelector("h2, button.name").focus();
   }
@@ -96,7 +97,7 @@ export function setupOrdering(groups, items, categories, refresh) {
     if (event.pointerId !== drag?.id) return;
     if (!drag.started) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
-      // Capture only after movement so a normal click still edits the task.
+      // Capture only after movement so a normal click still opens the task.
       groups.setPointerCapture(event.pointerId);
       drag.started = true;
     }

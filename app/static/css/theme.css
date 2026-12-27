@@ -1,14 +1,14 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#fff, #131918);
-  --surface: light-dark(#fff, #202a28);
+  --page: light-dark(#fff, #202124);
+  --surface: light-dark(#fff, #343639);
   --ink: light-dark(#19211f, #eff6f3);
   --muted: light-dark(#606966, #abbcb6);
-  --green: light-dark(#00684e, #81e1bc);
-  --tint: light-dark(#ebf8f2, #1b302a);
-  --line: light-dark(#dce5e1, #394944);
-  --hover: light-dark(#d8f3e6, #2d4a41);
-  --secondary: light-dark(#edf2ef, #31403c);
+  --green: light-dark(#00684e, #91e0bf);
+  --tint: light-dark(#ebf8f2, #2a2c2f);
+  --line: light-dark(#dce5e1, #46494a);
+  --hover: light-dark(#d8f3e6, #39413f);
+  --secondary: light-dark(#edf2ef, #343639);
   --danger: light-dark(#a12d22, #ffb5a9);
   --warning: light-dark(#fff0eb, #482a25);
 }
@@ -36,8 +36,10 @@
   background: var(--surface);
   box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
 }
-#theme-options button { position: relative; }
+#theme-options button, #theme, #add { position: relative; }
 #theme-options [aria-pressed="true"] { color: var(--page); background: var(--green); }
+:where(#add:is(:hover, :focus-visible))::after,
+:where(#theme[aria-expanded="false"]:is(:hover, :focus-visible))::after,
 #theme-options button:hover::after,
 #theme-options:not(:has(button:hover)) button:focus-visible::after {
   content: attr(aria-label);
@@ -46,6 +48,7 @@
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
+  line-height: 1.5;
   border-radius: 7px;
   padding: 4px 10px;
   font-size: .875rem;
@@ -53,4 +56,19 @@
   background: var(--ink);
   color: var(--page);
   pointer-events: none;
+}
+
+.list-actions :is(#add, #theme)::after {
+  z-index: 3;
+  top: auto;
+  bottom: calc(100% + 4px);
+  left: auto;
+  inset-inline-end: 0;
+  transform: none;
+}
+@media (max-width: 850px), (max-height: 640px) {
+  .list-actions :is(#add, #theme)::after {
+    top: calc(100% + 4px);
+    bottom: auto;
+  }
 }

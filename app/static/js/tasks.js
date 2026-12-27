@@ -4,7 +4,8 @@ import { confirmDeletion } from "./deletion.js";
 import { editCategory, chooseCategory } from "./category-editor.js";
 import { setupOrdering } from "./ordering.js";
 import { icon } from "./icons.js";
-import { groupIcons, setupComposer } from "./composer.js";
+import { editTask } from "./task-editor.js";
+import { setupComposer } from "./composer.js";
 
 function button(label, className, symbol) {
   const control = document.createElement("button");
@@ -17,16 +18,15 @@ function button(label, className, symbol) {
 }
 
 // Swap just this field on blur, leaving the next click target in place.
-function editable(item, field, onSave) {
-  const isName = field === "name";
+function editableNote(item, onSave) {
   const control = document.createElement("button");
   control.type = "button";
-  control.className = "field " + field;
+  control.className = "field note";
   control.dir = "auto";
   function refresh() {
-    control.textContent = item[field];
-    control.classList.toggle("blank", !item[field]);
-    if (!item[field]) {
+    control.textContent = item.note;
+    control.classList.toggle("blank", !item.note);
+    if (!item.note) {
       const hint = document.createElement("span");
       hint.textContent = t("addNote");
       control.append(icon("art"), hint);
@@ -36,16 +36,16 @@ function editable(item, field, onSave) {
   control.onclick = () => {
     const input = document.createElement("input");
     input.className = control.className;
-    input.value = item[field];
+    input.value = item.note;
     input.dir = "auto";
-    input.maxLength = isName ? 120 : 300;
-    input.setAttribute("aria-label", isName ? t("taskName") : t("note"));
+    input.maxLength = 300;
+    input.setAttribute("aria-label", t("note"));
     control.replaceWith(input);
     input.focus();
     input.select();
     input.onkeydown = (event) => {
       if (event.isComposing) return;
-      if (event.key === "Escape") input.value = item[field];
+      if (event.key === "Escape") input.value = item.note;
       if (event.key === "Enter" || event.key === "Escape") {
         event.preventDefault();
         input.blur();
@@ -55,8 +55,8 @@ function editable(item, field, onSave) {
     input.onblur = () => {
       const value = input.value.trim();
       input.replaceWith(control);
-      if ((isName && !value) || item[field] === value) return;
-      item[field] = value;
+      if (item.note === value) return;
+      item.note = value;
       refresh();
       onSave();
     };
@@ -69,25 +69,33 @@ export function setupTasks(items, categories, journal) {
   const finished = document.querySelector("#finished");
   const empty = document.querySelector("#empty");
 
-  function persist(item, editing = false) {
-    const { id, ...data } = item;
+  function persist(item, { editing = false, newIcon, saveSteps = false } = {}) {
+    const { id, subtasks, ...data } = item;
+    if (saveSteps) data.subtasks = subtasks;
+    if (newIcon) {
+      categories.set(item.group_name, newIcon);
+      data.new_category_icon = newIcon;
+    }
     save("/api/items/" + id, data);
     journal.refreshChoices(editing ? item : null);
   }
 
-  const composer = setupComposer(items, categories, (name, groupName) => {
-    const item = { id: crypto.randomUUID(), name, group_name: groupName, note: "", finished: false };
+  const composer = setupComposer(items, categories, (name, groupName, newIcon) => {
+    const item = { id: crypto.randomUUID(), name, group_name: groupName, note: "", details: "", subtasks: [], finished: false };
     items.push(item);
-    persist(item);
+    persist(item, { newIcon });
     render();
     groups.querySelector(`[data-id="${item.id}"] .name`).focus();
   }, confirmCategory, rename);
 
   function rename(name) {
-    editCategory(name, categories, newName => {
-      const names = [...categories];
+    editCategory(name, categories, (newName, symbol) => {
+      const entries = [...categories];
       categories.clear();
-      for (const value of names) categories.add(value === name ? newName : value);
+      for (const [key, value] of entries) {
+        if (key === name) categories.set(newName, symbol);
+        else categories.set(key, value);
+      }
       for (const item of items) {
         if (item.group_name === name) item.group_name = newName;
       }
@@ -155,22 +163,34 @@ export function setupTasks(items, categories, journal) {
         : groups.querySelector(`[data-id="${item.id}"] .toggle`);
       target.focus({ preventScroll: true });
     };
-    const name = editable(item, "name", update);
-    const note = editable(item, "note", update);
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "field name";
+    name.dir = "auto";
+    name.setAttribute("aria-haspopup", "dialog");
+    name.onclick = () => editTask(item, saveSteps => {
+      persist(item, { editing: true, saveSteps });
+      const replacement = makeRow(item);
+      row.replaceWith(replacement);
+      replacement.querySelector(".name").focus({ preventScroll: true });
+    }, categories);
+    name.textContent = item.name;
+    if (item.details) name.append(icon("details"));
+    const note = editableNote(item, update);
     const move = button("", "move icon-button", "move");
-    move.onclick = () => chooseCategory(item, categories, destination => {
+    move.onclick = () => chooseCategory(item, categories, (destination, newIcon) => {
       if (item.group_name === destination) return;
-      categories.add(destination);
       item.group_name = destination;
-      persist(item);
+      persist(item, { newIcon });
       render();
       document.querySelector(`.row[data-id="${item.id}"] .move`).focus();
     });
     const trash = button("", "delete", "trash");
     trash.onclick = () => confirmDelete(item, row);
     function labels() {
+      name.title = t("openTask") + item.name;
       if (!item.finished) {
-        name.title = t("dragTask") + item.name;
+        name.title += "\n" + t("dragTask") + item.name;
         name.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
       }
       const action = item.finished ? t("restore") : t("complete");
@@ -180,7 +200,7 @@ export function setupTasks(items, categories, journal) {
       move.setAttribute("aria-label", t("moveTask") + item.name);
       trash.title = t("deleteTask");
       trash.setAttribute("aria-label", t("deleteTaskLabel") + item.name);
-      name.setAttribute("aria-label", t("editName") + item.name);
+      name.setAttribute("aria-label", t("openTask") + item.name);
       const noteLabel = item.note ? t("editNoteFor") + item.name + ", " + item.note
         : t("addNoteFor") + item.name;
       note.setAttribute("aria-label", noteLabel);
@@ -188,7 +208,7 @@ export function setupTasks(items, categories, journal) {
     }
     function update() {
       labels();
-      persist(item, true);
+      persist(item, { editing: true });
     }
     labels();
     row.append(toggle, name, note, move, trash);
@@ -208,7 +228,7 @@ export function setupTasks(items, categories, journal) {
     }
     composer.keepDraft();
     groups.replaceChildren();
-    for (const name of categories) {
+    for (const [name, symbol] of categories) {
       const entries = active.get(name);
       if (!entries) continue;
       const section = document.createElement("section");
@@ -216,7 +236,7 @@ export function setupTasks(items, categories, journal) {
       const header = document.createElement("header");
       const title = document.createElement("h2");
       const label = categoryLabel(name, categories);
-      title.append(icon(groupIcons.get(name) || "folder"), label);
+      title.append(icon(symbol), label);
       const plus = button(t("addIn") + label, "icon-button", "plus");
       plus.onclick = () => composer.showForm(name, section, plus);
       const actions = document.createElement("div");

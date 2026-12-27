@@ -40,8 +40,10 @@ class OrderTests(AppTest):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE items SET finished = 1 WHERE id = ?", (a,))
             db.execute("UPDATE items SET group_name = 'אישי' WHERE id = ?", (c,))
+            db.execute("ALTER TABLE categories DROP COLUMN icon")
             db.execute("ALTER TABLE categories DROP COLUMN position")
             db.execute("ALTER TABLE items DROP COLUMN position")
+            db.execute("ALTER TABLE items DROP COLUMN details")
             db.execute("PRAGMA user_version = 2")
         with self.open_app() as client:
             self.assertEqual(client.get("/api/categories").json()[:2], ["בדיקה", "אישי"])

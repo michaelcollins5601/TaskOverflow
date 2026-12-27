@@ -13,6 +13,13 @@ from .database import DEFAULT_DB, initialize
 STATIC = Path(__file__).with_name("static")
 
 
+class InterfaceFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(db_path: Path = DEFAULT_DB) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -26,11 +33,14 @@ def create_app(db_path: Path = DEFAULT_DB) -> FastAPI:
     app.include_router(items.router)
     app.include_router(journal.router)
     app.include_router(ordering.router)
-    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    # A new base URL also invalidates previously cached relative JS imports.
+    static = InterfaceFiles(directory=STATIC)
+    app.mount("/static/v2", static, name="interface")
+    app.mount("/static", static, name="static")
 
     @app.get("/")
     def home():
-        return FileResponse(STATIC / "index.html")
+        return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 

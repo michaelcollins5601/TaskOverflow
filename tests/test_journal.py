@@ -90,3 +90,71 @@ class JournalTests(AppTest):
             reopened.put(TODAY, json=EMPTY | {"note": ""})
             self.assertEqual(reopened.get(TODAY).json(), EMPTY)
             self.assertEqual(reopened.get(YESTERDAY).json()["note"], "Yesterday")
+
+
+class PlanTests(AppTest):
+    def test_plans_are_independent_and_survive_unlinking(self):
+        parent = self.add_item()
+        plan = TODAY + "/plan"
+        task = {"id": str(uuid4()), "name": "Read", "details": "One\nTwo", "finished": True,
+                "linked_id": parent, "subtasks": [{"name": "Review", "finished": False}]}
+        path = plan + "/" + task["id"]
+        for _ in range(2):
+            self.assertEqual(self.client.put(path, json=task).status_code, 204)
+        self.assertEqual(self.client.get(YESTERDAY + "/plan").json(), [])
+        self.assertEqual(self.client.get(TODAY).json(), EMPTY)
+        self.assertFalse(self.client.get("/api/items").json()[0]["finished"])
+        entry = {"rating": 4, "item_ids": [parent], "note": "Summary"}
+        self.client.put(TODAY, json=entry)
+        with self.open_app() as client:
+            self.assertEqual(client.get(plan).json(), [task])
+            client.delete("/api/items/" + parent)
+            self.assertEqual(client.get(plan).json(), [task | {"linked_id": None}])
+            self.assertEqual(client.get(TODAY).json()["note"], "Summary")
+            for _ in range(2):
+                self.assertEqual(client.delete(path).status_code, 204)
+            self.assertEqual(client.get(plan).json(), [])
+
+    def test_plan_edits_keep_order_and_reject_invalid_fields(self):
+        plan = TODAY + "/plan"
+        ids = [str(uuid4()), str(uuid4())]
+        for key in ids:
+            self.client.put(plan + "/" + key, json={"id": key, "name": "Task"})
+        path = plan + "/" + ids[0]
+        data = {"id": ids[0], "name": "Updated"}
+        self.client.put(path, json=data)
+        for change in ({"name": " "}, {"id": ids[1]}, {"finished": 1}, {"subtasks": [{"name": ""}]}):
+            self.assertEqual(self.client.put(path, json=data | change).status_code, 422)
+        tasks = self.client.get(plan).json()
+        self.assertEqual([task["id"] for task in tasks], ids)
+        self.assertEqual(tasks[0]["name"], "Updated")
+
+    def test_move_to_next_day_preserves_progress_and_links_on_retry(self):
+        parent = self.add_item()
+        task = {"id": str(uuid4()), "name": "Study", "details": "Lesson 1", "finished": False,
+                "linked_id": parent, "subtasks": [{"name": "Read", "finished": True}]}
+        for source, target in [("2028-02-29", "2028-03-01"), ("2028-12-31", "2029-01-01")]:
+            plan = f"/api/days/{source}/plan"
+            next_plan = f"/api/days/{target}/plan"
+            path = plan + "/" + task["id"]
+            self.client.put(path, json=task)
+            other = task | {"id": str(uuid4()), "name": "Other"}
+            self.client.put(next_plan + "/" + other["id"], json=other)
+            for _ in range(2):
+                self.assertEqual(self.client.post(path + "/next").status_code, 204)
+            self.assertEqual(self.client.get(plan).json(), [])
+            self.assertCountEqual(self.client.get(next_plan).json(), [task, other])
+
+    def test_move_rejects_finished_missing_and_conflicting_tasks(self):
+        key = str(uuid4())
+        path = YESTERDAY + "/plan/" + key
+        move = path + "/next"
+        self.assertEqual(self.client.post(move).status_code, 404)
+        task = {"id": key, "name": "Original", "finished": True}
+        self.client.put(path, json=task)
+        self.assertEqual(self.client.post(move).status_code, 409)
+        self.client.put(path, json=task | {"finished": False})
+        self.client.put(TODAY + "/plan/" + key, json=task | {"name": "Existing"})
+        self.assertEqual(self.client.post(move).status_code, 409)
+        self.assertEqual(self.client.get(YESTERDAY + "/plan").json()[0]["name"], "Original")
+        self.assertEqual(self.client.get(TODAY + "/plan").json()[0]["name"], "Existing")

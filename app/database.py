@@ -11,6 +11,12 @@ from fastapi import Depends, Request
 DEFAULT_DB = Path.home() / ".local" / "share" / "task-manager" / "tasks.sqlite3"
 
 
+DEFAULT_ICONS = {
+    "אישי": "home", "עבודה": "work", "לימודים ותרגול": "book",
+    "יצירה וספרות": "art", "ספורט וכושר": "sport", "נגינה": "music",
+}
+
+
 def initialize(path: Path) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     path.touch(mode=0o600, exist_ok=True)
@@ -20,10 +26,9 @@ def initialize(path: Path) -> None:
         # Seed once, including existing custom groups. Deleted defaults must
         # stay deleted even when the user removes every category.
         if db.execute("PRAGMA user_version").fetchone()[0] == 0:
-            defaults = ("אישי", "עבודה", "לימודים ותרגול", "יצירה וספרות", "ספורט וכושר", "נגינה")
             db.executemany(
                 "INSERT OR IGNORE INTO categories (name) VALUES (?)",
-                [(name,) for name in defaults],
+                [(name,) for name in DEFAULT_ICONS],
             )
             db.execute("INSERT OR IGNORE INTO categories (name) SELECT group_name FROM items")
             db.execute("PRAGMA user_version = 1")
@@ -41,6 +46,16 @@ def initialize(path: Path) -> None:
                 )
             """)
             db.execute("PRAGMA user_version = 3")
+        if db.execute("PRAGMA user_version").fetchone()[0] < 4:
+            db.execute("ALTER TABLE categories ADD COLUMN icon TEXT NOT NULL DEFAULT 'folder'")
+            db.executemany(
+                "UPDATE categories SET icon = ? WHERE name = ?",
+                [(icon, name) for name, icon in DEFAULT_ICONS.items()],
+            )
+            db.execute("PRAGMA user_version = 4")
+        if db.execute("PRAGMA user_version").fetchone()[0] < 5:
+            db.execute("ALTER TABLE items ADD COLUMN details TEXT NOT NULL DEFAULT ''")
+            db.execute("PRAGMA user_version = 5")
 
 
 def connection(request: Request) -> Iterator[sqlite3.Connection]:

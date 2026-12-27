@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title data-text="pageTitle"></title>
-  <link rel="icon" href="/static/check.svg" type="image/svg+xml">
-  <script src="/static/js/theme.js"></script>
-  <link rel="stylesheet" href="/static/css/theme.css">
-  <link rel="stylesheet" href="/static/css/base.css">
-  <link rel="stylesheet" href="/static/css/tasks.css">
-  <link rel="stylesheet" href="/static/css/journal.css">
-  <script type="module" src="/static/js/main.js"></script>
+  <link rel="icon" href="/static/v2/check.svg" type="image/svg+xml">
+  <script src="/static/v2/js/theme.js"></script>
+  <link rel="stylesheet" href="/static/v2/css/theme.css">
+  <link rel="stylesheet" href="/static/v2/css/base.css">
+  <link rel="stylesheet" href="/static/v2/css/tasks.css">
+  <link rel="stylesheet" href="/static/v2/css/journal.css">
+  <script type="module" src="/static/v2/js/main.js"></script>
 </head>
 <body>
   <div id="error" role="alert" hidden>
@@ -25,7 +25,7 @@
         <div class="list-actions">
           <a class="jump" href="#journal" data-aria-label="toJournal"><span data-icon="calendar"></span><span data-text="journalLink"></span></a>
           <div class="theme-picker">
-            <button type="button" id="theme" data-aria-label="appearance" data-title="appearance"
+            <button type="button" id="theme" data-aria-label="changeTheme"
                     aria-expanded="false" aria-controls="theme-options"></button>
             <div id="theme-options" role="group" data-aria-label="appearance" hidden>
               <button type="button" value="system" data-aria-label="systemTheme"><span data-icon="monitor"></span></button>
@@ -37,11 +37,11 @@
             <label lang="en" title="English"><input type="radio" name="language" value="en" aria-label="English">EN</label>
             <label lang="he" title="עברית"><input type="radio" name="language" value="he" aria-label="עברית">עב</label>
           </div>
-          <button id="add" class="add" type="button" data-aria-label="add"><span data-icon="plus"></span><span data-text="add"></span></button>
+          <button id="add" class="add" type="button" data-aria-label="addActivity"><span data-icon="plus"></span><span data-text="add"></span></button>
         </div>
       </header>
       <div id="empty" hidden>
-        <img src="/static/notebook.svg" alt="" width="164" height="120">
+        <img src="/static/v2/notebook.svg" alt="" width="164" height="120">
         <h2 data-text="firstTask"></h2>
       </div>
       <div id="composer-home">
@@ -98,6 +98,18 @@
         <span data-text="dayError"></span>
         <button type="button" data-text="retry"></button>
       </div>
+      <section id="plan" aria-labelledby="plan-title">
+        <header>
+          <h3 id="plan-title" data-text="plan"></h3>
+          <div class="plan-progress" dir="ltr" hidden>
+            <output></output>
+            <progress data-aria-label="planProgress"></progress>
+          </div>
+        </header>
+        <ul></ul>
+        <div id="plan-status" role="status"></div>
+        <button type="button" id="add-daily"><span data-icon="plus"></span><span data-text="addDaily"></span></button>
+      </section>
       <div class="activities">
         <h3 id="activities-title" data-text="activities"></h3>
         <p id="journal-empty" data-text="emptyJournal"></p>
@@ -114,6 +126,39 @@
       </div>
     </section>
   </main>
+  <dialog id="task-editor" data-aria-label="taskDetails">
+    <form>
+      <div class="task-category"></div>
+      <input name="task" data-aria-label="taskName" data-placeholder="taskName" dir="auto" maxlength="120" required pattern=".*\S.*">
+      <label>
+        <span data-text="shortNote"></span>
+        <input name="note" dir="auto" maxlength="300">
+      </label>
+      <label>
+        <span data-text="taskDetails"></span>
+        <textarea name="details" dir="auto" maxlength="50000" data-placeholder="detailsHint" autofocus></textarea>
+      </label>
+      <label hidden>
+        <span class="link-label"><span data-icon="link"></span><span data-text="linkTask"></span></span>
+        <select name="linked"></select>
+      </label>
+      <section class="subtasks" aria-labelledby="subtasks-title">
+        <header>
+          <h3 id="subtasks-title" data-text="subtasks"></h3>
+          <output dir="ltr" hidden></output>
+        </header>
+        <ul></ul>
+        <div class="subtask-add">
+          <input name="step" maxlength="300" dir="auto" data-placeholder="addSubtask" data-aria-label="addSubtask">
+          <button type="button" class="add" data-aria-label="addSubtask"><span data-icon="plus"></span></button>
+        </div>
+      </section>
+      <div class="editor-actions">
+        <button type="button" class="cancel" data-text="cancel"></button>
+        <button type="submit" class="submit" data-text="save"></button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="category-editor" aria-labelledby="edit-title">
     <form>
       <h2 id="edit-title"></h2>

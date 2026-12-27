@@ -58,6 +58,11 @@ const defaults = new Map([
   ["יצירה וספרות", "Arts & literature"], ["ספורט וכושר", "Sports & fitness"], ["נגינה", "Music"],
 ]);
 
+export function categoryExists(value, categories, except) {
+  return [...categories.keys()].some(name => name !== except &&
+    (name === value || categoryLabel(name, categories) === value));
+}
+
 // A built-in label can have a translation. Never hide a distinct custom
 // category behind the same label, or change the name stored in SQLite.
 export function categoryLabel(name, categories) {
