@@ -1,56 +1,142 @@
-# Personal task manager
+# Personal Task Manager
 
-A Hebrew and English task list and daily journal for one person. The Python server and the database run on your computer. Daily use works offline.
+Keep long-term tasks, today's checklist and a daily journal in one place. Link **Run 3 km** to **Train for a 5K**, check off today's run and keep the bigger goal open.
 
-## Run locally
+The app runs on your computer in **Hebrew or English**. After setup, it works offline without an account.
 
-Use Python 3.11 or later. From the project folder on macOS or Linux, install the dependencies once.
+[macOS setup](#macos) · [Windows setup](#windows) · [Start again](#start-again) · [Back up your data](#back-up-your-data)
+
+![Example task list and daily journal showing two of three daily tasks completed and linked to longer-term goals](docs/preview.png)
+
+## Quick start
+
+1. Install [Python 3.11 or newer](https://www.python.org/downloads/) if you don't already have it.
+2. On GitHub, choose **Code → Download ZIP** and extract the archive. If you already cloned the repository, use your existing folder.
+3. Find the folder containing `requirements.txt` and the `app` directory. Follow the steps for your system below. You'll need an internet connection to install the packages.
+
+### macOS
+
+Open **Terminal**, type `cd` followed by a space, drag the project folder from Finder into Terminal and press Return. Run these commands in order.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-```
-
-Start the server with this command.
-
-```sh
 .venv/bin/python -m app
 ```
 
-Open [the local app](http://127.0.0.1:8765/) in a modern browser. Keep the terminal running and press Ctrl+C to stop the server.
+Open **[http://127.0.0.1:8765/](http://127.0.0.1:8765/)** in your browser. Keep Terminal open while using the app. Press **Control+C** in Terminal to stop it.
 
-## Daily use
+Linux users can run the same commands from the project folder.
 
-- Use the monitor, sun or moon beside the language button to choose the system appearance (default), light or dark mode. The browser remembers your choice.
-- Switch languages with **EN** or **עב** at the top. The browser remembers the choice. Built-in categories have localized labels. Custom names and notes keep their original text.
-- Use the pencil by a category heading to rename it. For an empty or completed category, select it in the add form to find the pencil.
+### Windows
+
+In **File Explorer**, open the extracted project folder. Type `powershell` in the address bar and press Enter. Run these commands in order.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m app
+```
+
+Open **[http://127.0.0.1:8765/](http://127.0.0.1:8765/)** in your browser. Keep PowerShell open while using the app. Press **Ctrl+C** in PowerShell to stop it.
+
+If Windows doesn't recognize `py`, check `python --version`. If it shows 3.11 or newer, use `python -m venv .venv` for the first command.
+
+### Start again
+
+Open Terminal or PowerShell in the same project folder and run just the command for your system.
+
+| System | Start command |
+| --- | --- |
+| macOS / Linux | `.venv/bin/python -m app` |
+| Windows | `.\.venv\Scripts\python.exe -m app` |
+
+Return to [the local app](http://127.0.0.1:8765/). If you see an “address already in use” error, check whether the app is already running there.
+
+## Try it in a minute
+
+The app opens in Hebrew by default. Select **EN** at the top for English. A new database starts with six categories and no tasks or journal entries.
+
+1. Under **Tasks & activities**, choose **Add**, enter *Train for a 5K*, choose **Sports & fitness** and press Enter.
+2. Under **Daily plan**, choose **Add task**, enter *Run 3 km* and link it to *Train for a 5K*. Save it, then check it off to update today's progress.
+3. Under **Daily activities**, select *Train for a 5K* to record the activity. Write a **Daily summary** and rate the day with the stars.
+
+<details>
+<summary>Editing tasks and subtasks</summary>
+
+- Add a task with the button at the top or the plus sign beside a group. Press Enter to save.
+- Click a task name to edit its title, short note and extended details. Save with the button or Cmd/Ctrl+Enter. A document icon marks tasks with details. Click a short note to edit it inline with Enter or cancel with Escape. Hover over a row to reveal an empty note.
+- In task details, add subtasks with Enter or the plus button. Check or uncheck each independently and save the task. Completing all subtasks leaves the parent task unchanged.
+- Use a row's circle to finish a task. Reopen it in the completed section. Its recorded days remain intact.
+
+</details>
+
+<details>
+<summary>Organizing categories and moving tasks</summary>
+
+- Choose an icon when creating a category while adding or moving a task. Use the pencil by a category heading to change its name or icon. For an empty or completed category, select it in the add form to find the pencil.
 - Drag a category heading or task name to reorder it. Drop a task on another group to move it. With the heading or name focused, use the up and down arrows to reorder within the list or group.
 - Use the folder arrow on a task to move it to an existing or new category. The task keeps its note, completion state and journal history.
-- Add a task with the button at the top or the plus sign beside a group. Press Enter to save.
-- Click a name or note to edit it. Press Enter to save or Escape to cancel. Hover over a row to reveal an empty note.
-- Write an optional daily note below the rating. Changes save automatically for the selected date.
+
+</details>
+
+<details>
+<summary>Daily plans and journal entries</summary>
+
+- Select the displayed journal date to open a calendar and jump to a day, or switch days with the arrows. On small screens, the calendar shortcut jumps directly to the journal.
+- Use **Add task** in the daily plan to enter a title, details, subtasks and an optional link to a general task. Click a daily title to edit it or its link badge to open the general task.
+- Each date has its own checklist and progress bar. Checking a daily task saves immediately and leaves general tasks, subtasks and activity marks unchanged. Deleting a general task removes its links and keeps the daily tasks.
+- Write a daily summary below the rating. Changes save automatically for the selected date.
 - Select an activity in the journal to record it on the displayed date. Select it again to undo. Click the current star a second time to clear the rating.
 - The last activity you mark moves to the front of the same group. Each day keeps its own order. Unmarked activities follow the task list.
-- Use a row's circle to finish a task. Reopen it in the completed section. Its recorded days remain intact.
+
+</details>
+
+<details>
+<summary>Language and appearance</summary>
+
+- Switch languages with **EN** or **עב** at the top. The browser remembers the choice. Built-in categories have localized labels. Custom names and notes keep their original text.
+- Use the monitor, sun or moon beside the language button to choose the system appearance (default), light or dark mode. The browser remembers your choice.
+
+</details>
+
+<details>
+<summary>Deleting tasks and categories</summary>
+
 - Hover over a row or focus it with the keyboard to reveal the trash button. On touchscreens it is always visible. Confirming deletion permanently removes the task and its note. Previously recorded days keep a read-only copy of the activity name.
 - The trash button beside a category heading removes the category and all its tasks, including completed ones, after confirmation. For categories with no active tasks, select the category in the add form and use the trash button beside the selection.
-- Select the displayed journal date to open a calendar and jump to a day, or switch days with the arrows. On small screens, the calendar shortcut jumps directly to the journal.
 
-## Personal data
+</details>
 
-A new installation includes six default categories and starts with no tasks or journal entries. The default SQLite file lives at `~/.local/share/task-manager/tasks.sqlite3`, outside the repository. Everything in it stays local. The app has no account, synchronization or automatic backup. For a manual backup, stop the server and copy the database to a private location. Keep it outside the repository.
+## Back up your data
 
-The server listens only on the loopback interface. Use one active editing tab. Independent tabs can overwrite each other's edits. A failed save leaves the edit in the open tab. Retry before closing or refreshing.
+The server only listens on this computer. Tasks and journal entries live in a local SQLite file outside the project folder. There is no automatic backup or sync.
 
-Set `TASK_MANAGER_DB` to an alternate file path to experiment without touching the default database.
+| System | Default database file |
+| --- | --- |
+| macOS / Linux | `~/.local/share/task-manager/tasks.sqlite3` |
+| Windows | `%USERPROFILE%\.local\share\task-manager\tasks.sqlite3` |
+
+**To make a backup**, wait for edits to save, stop the server and copy the file to a private location outside the repository. If you set `TASK_MANAGER_DB`, back up the file at that path instead.
+
+Use one editing tab at a time. Tabs can overwrite each other's changes. If a save fails, select **Retry** before refreshing or closing the tab.
 
 ## Development
 
-The FastAPI entry point is `app/main.py`. The database connection and schema are in `database.py` and `schema.sql`. Routes are split across `items.py`, `categories.py`, `ordering.py` and `journal.py`. The browser loads native JavaScript modules, CSS and locally bundled [Heebo](app/static/fonts/OFL.txt) fonts from `app/static/`. No frontend build step is required.
+[FastAPI](app/main.py) serves the API and the browser interface. [Database initialization](app/database.py) applies the [SQLite schema](app/schema.sql). The [frontend](app/static/) uses native JavaScript modules, CSS and locally bundled [Heebo fonts](app/static/fonts/OFL.txt). No frontend build is required.
 
-Run the API tests using temporary databases.
+After setup, run the tests with temporary databases.
+
+**macOS / Linux**
 
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m unittest -v
+```
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m unittest -v
 ```
