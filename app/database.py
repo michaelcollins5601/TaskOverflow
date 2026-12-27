@@ -56,6 +56,10 @@ def initialize(path: Path) -> None:
         if db.execute("PRAGMA user_version").fetchone()[0] < 5:
             db.execute("ALTER TABLE items ADD COLUMN details TEXT NOT NULL DEFAULT ''")
             db.execute("PRAGMA user_version = 5")
+        if db.execute("PRAGMA user_version").fetchone()[0] < 6:
+            db.execute("ALTER TABLE daily_tasks ADD COLUMN position INTEGER")
+            db.execute("UPDATE daily_tasks SET position = rowid")
+            db.execute("PRAGMA user_version = 6")
 
 
 def connection(request: Request) -> Iterator[sqlite3.Connection]:

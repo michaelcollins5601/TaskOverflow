@@ -8,11 +8,7 @@ function insert(list, source, target, after) {
 }
 
 export function setupOrdering(groups, items, categories, refresh) {
-  let drag;
-  let frame;
-
-  function commit(source, target, after) {
-    if (!target || source === target || !groups.contains(source)) return;
+  setupDrag(groups, "h2, button.name", ".row", (source, target, after) => {
     let move;
     let focus;
     if (source.matches("section")) {
@@ -35,10 +31,30 @@ export function setupOrdering(groups, items, categories, refresh) {
     save("/api/order", { categories: [...categories.keys()], item_ids: items.map(item => item.id), move });
     refresh();
     focus().querySelector("h2, button.name").focus();
+  });
+}
+
+export function setupPlanOrdering(list, getTasks, refresh) {
+  setupDrag(list, ".plan-name", "li", (source, target, after) => {
+    const tasks = getTasks();
+    const task = tasks.find(item => item.id === source.dataset.id);
+    const neighbour = tasks.find(item => item.id === target.dataset.id);
+    insert(tasks, task, neighbour, after);
+    refresh(task);
+  });
+}
+
+function setupDrag(groups, handle, row, onMove) {
+  let drag;
+  let frame;
+
+  function commit(source, target, after) {
+    if (!target || source === target || !groups.contains(source) || !groups.contains(target)) return;
+    onMove(source, target, after);
   }
 
   function sourceFor(event) {
-    return event.target.closest("h2, button.name")?.closest(".row, section");
+    return event.target.closest(handle)?.closest(row + ", section");
   }
 
   groups.addEventListener("keydown", event => {
@@ -47,7 +63,7 @@ export function setupOrdering(groups, items, categories, refresh) {
     event.preventDefault();
     const down = event.key === "ArrowDown";
     const next = down ? source.nextElementSibling : source.previousElementSibling;
-    if (next?.matches(".row, section")) commit(source, next, down);
+    if (next?.matches(row + ", section")) commit(source, next, down);
   });
 
   function mark() {
@@ -57,7 +73,7 @@ export function setupOrdering(groups, items, categories, refresh) {
     const area = groups.getBoundingClientRect();
     if (x < area.left - 8 || x > area.right + 8 || y < area.top - 12 || y > area.bottom + 12) return;
     const category = source.matches("section");
-    const nodes = category ? groups.children : groups.querySelectorAll(".row");
+    const nodes = category ? groups.children : groups.querySelectorAll(row);
     const target = [...nodes].find(node => node.getBoundingClientRect().bottom >= y)
       ?? nodes[nodes.length - 1];
     if (!target || target === source) return;

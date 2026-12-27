@@ -94,12 +94,27 @@ class DailyTask(BaseModel):
 def read_plan(day: date, db: Database) -> list[DailyTask]:
     rows = db.execute(
         "SELECT id, name, details, finished, linked_id, subtasks FROM daily_tasks "
-        "WHERE day = ? ORDER BY rowid", (day.isoformat(),)
+        "WHERE day = ? ORDER BY position, rowid", (day.isoformat(),)
     )
     return [
         DailyTask(**{**row, "finished": bool(row["finished"]), "subtasks": json.loads(row["subtasks"])})
         for row in rows
     ]
+
+
+@router.put("/{day}/plan/order", status_code=204)
+def order_daily_tasks(day: date, ids: list[UUID], db: Database) -> None:
+    key = day.isoformat()
+    ordered = [str(task_id) for task_id in ids]
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        current = {row["id"] for row in db.execute("SELECT id FROM daily_tasks WHERE day = ?", (key,))}
+        if len(ordered) != len(current) or set(ordered) != current:
+            raise HTTPException(409, "The daily plan changed")
+        db.executemany(
+            "UPDATE daily_tasks SET position = ? WHERE day = ? AND id = ?",
+            [(index, key, task_id) for index, task_id in enumerate(ordered)],
+        )
 
 
 @router.put("/{day}/plan/{task_id}", status_code=204)
@@ -110,15 +125,16 @@ def save_daily_task(day: date, task_id: UUID, task: DailyTask, db: Database) -> 
     with db:
         db.execute(
             """
-            INSERT INTO daily_tasks (day, id, name, details, finished, linked_id, subtasks)
-            VALUES (?, ?, ?, ?, ?, (SELECT id FROM items WHERE id = ?), ?)
+            INSERT INTO daily_tasks (day, id, name, details, finished, linked_id, subtasks, position)
+            VALUES (?, ?, ?, ?, ?, (SELECT id FROM items WHERE id = ?), ?,
+                    (SELECT COALESCE(MAX(position), -1) + 1 FROM daily_tasks WHERE day = ?))
             ON CONFLICT(day, id) DO UPDATE SET
                 name = excluded.name, details = excluded.details, finished = excluded.finished,
                 linked_id = excluded.linked_id, subtasks = excluded.subtasks
             """,
             (day.isoformat(), str(task_id), task.name, task.details, task.finished,
              str(task.linked_id) if task.linked_id else None,
-             json.dumps([step.model_dump() for step in task.subtasks], ensure_ascii=False)),
+             json.dumps([step.model_dump() for step in task.subtasks], ensure_ascii=False), day.isoformat()),
         )
 
 
@@ -149,4 +165,9 @@ def move_to_next_day(day: date, task_id: UUID, db: Database) -> None:
             raise HTTPException(status_code=404, detail="Task not found")
         if task["finished"] or exists:
             raise HTTPException(status_code=409, detail="Task completed or destination occupied")
-        db.execute("UPDATE daily_tasks SET day = ? WHERE day = ? AND id = ?", (target, source, key))
+        db.execute(
+            """UPDATE daily_tasks SET day = ?, position = (
+                SELECT COALESCE(MAX(position), -1) + 1 FROM daily_tasks WHERE day = ?
+            ) WHERE day = ? AND id = ?""",
+            (target, target, source, key),
+        )

@@ -92,6 +92,8 @@ export const messages = {
   discardTask: ["לסגור בלי לשמור את השינויים במשימה?", "Discard changes to this task?"],
   editNoteFor: ["עריכת הערה עבור ", "Edit note for "],
   addNoteFor: ["הוספת הערה עבור ", "Add note for "],
+  deleteActivity: ["מחיקת פעילות", "Delete activity"],
+  addToCategory: ["הוספת פעילות לקטגוריה", "Add activity to category"],
   addIn: ["הוספת משימה בתחום ", "Add task to "],
   deleteCategory: ["מחיקת הקטגוריה ", "Delete category "],
   renameCategory: ["עריכת הקטגוריה ", "Edit category "],

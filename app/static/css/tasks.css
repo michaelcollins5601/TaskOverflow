@@ -130,13 +130,14 @@ summary::-webkit-details-marker { display: none; }
 
 html[dir="ltr"] .field, html[dir="ltr"] #composer input:placeholder-shown { text-align: left; }
 
-#groups :is(h2, button.name) {
+#groups :is(h2, button.name), #plan .plan-name {
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-#groups.ordering, #groups.ordering * { cursor: grabbing; user-select: none; }
+#groups.ordering, #groups.ordering *, #plan .ordering, #plan .ordering * { cursor: grabbing; user-select: none; }
+#plan .plan-name { cursor: pointer; }
 .dragging { opacity: .45; background: var(--tint); }
 .drop-before, .drop-after { position: relative; }
 .drop-before::before, .drop-after::after {

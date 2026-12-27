@@ -85,6 +85,7 @@ The app opens in Hebrew by default. Select **EN** at the top for English. A new 
 
 - Select the displayed journal date to open a calendar and jump to a day, or switch days with the arrows. On small screens, the calendar shortcut jumps directly to the journal.
 - Use **Add task** in the daily plan to enter a title, details, subtasks and an optional link to a general task. Click a daily title to edit it or its link badge to open the general task.
+- Drag daily task names or focus a name and press Up or Down to reorder the selected day. New and transferred tasks appear at the end.
 - Use the calendar arrow beside an unfinished daily task to move it to the day after the selected date. Its details, link and subtask progress move with it.
 - Each date has its own checklist and progress bar. Checking a daily task saves immediately and leaves general tasks, subtasks and activity marks unchanged. Deleting a general task removes its links and keeps the daily tasks.
 - Write a daily summary below the rating. Changes save automatically for the selected date.

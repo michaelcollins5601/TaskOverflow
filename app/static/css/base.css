@@ -171,3 +171,62 @@ html[dir="ltr"] :is(.date-controls, .move, #finished:not([open]) summary) svg { 
 @media (max-width: 360px) {
   .list-actions .jump span { display: none; }
 }
+
+[data-tip] { position: relative; }
+[data-tip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(240px, 70vw);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: .875rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+:is(#task-editor, #category-editor) select {
+  width: 100%;
+  background: var(--tint);
+  border-color: var(--line);
+  cursor: pointer;
+}
+:is(#task-editor, #category-editor) select:hover { border-color: var(--green); }
+@supports (appearance: base-select) {
+  :is(#task-editor, #category-editor) select, :is(#task-editor, #category-editor) select::picker(select) {
+    appearance: base-select;
+  }
+  :is(#task-editor, #category-editor) select::picker-icon { color: var(--green); }
+  :is(#task-editor, #category-editor) select::picker(select) {
+    margin-block: 4px;
+    padding: 5px;
+    max-height: min(40dvh, 320px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(9 45 31 / 14%);
+  }
+  :is(#task-editor, #category-editor) select optgroup {
+    margin-top: 4px;
+    padding: 8px 10px 0;
+    border-top: 1px solid var(--line);
+    color: var(--green);
+    font-weight: 700;
+  }
+  :is(#task-editor, #category-editor) select option {
+    color: var(--ink);
+    font-weight: 400;
+    padding: 8px 10px;
+    border-radius: 7px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(#task-editor, #category-editor) select option:checked { background: var(--tint); color: var(--green); }
+  :is(#task-editor, #category-editor) select option:is(:hover, :focus) { background: var(--hover); }
+}

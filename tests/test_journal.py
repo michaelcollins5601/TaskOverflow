@@ -158,3 +158,23 @@ class PlanTests(AppTest):
         self.assertEqual(self.client.post(move).status_code, 409)
         self.assertEqual(self.client.get(YESTERDAY + "/plan").json()[0]["name"], "Original")
         self.assertEqual(self.client.get(TODAY + "/plan").json()[0]["name"], "Existing")
+
+    def test_reorder_daily_tasks_is_date_scoped_and_survives_edits(self):
+        plan = TODAY + "/plan"
+        previous = YESTERDAY + "/plan"
+        a, b, c, d = [str(uuid4()) for _ in range(4)]
+        for path, key in [(previous, d), (plan, a), (plan, b), (plan, c)]:
+            self.client.put(path + "/" + key, json={"id": key, "name": "Task", "finished": key == b})
+        for invalid in ([a, b], [a, b, b], [a, b, d]):
+            self.assertEqual(self.client.put(plan + "/order", json=invalid).status_code, 409)
+        self.assertEqual([r["id"] for r in self.client.get(plan).json()], [a, b, c])
+        for _ in range(2):
+            self.assertEqual(self.client.put(plan + "/order", json=[c, b, a]).status_code, 204)
+        self.client.put(plan + "/" + c, json={"id": c, "name": "Updated"})
+        self.assertEqual([r["id"] for r in self.client.get(previous).json()], [d])
+        self.client.post(previous + "/" + d + "/next")
+        with self.open_app() as client:
+            rows = client.get(plan).json()
+            self.assertEqual([r["id"] for r in rows], [c, b, a, d])
+            self.assertTrue(rows[1]["finished"])
+            self.assertEqual(rows[0]["name"], "Updated")

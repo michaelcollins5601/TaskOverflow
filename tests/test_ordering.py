@@ -44,6 +44,7 @@ class OrderTests(AppTest):
             db.execute("ALTER TABLE categories DROP COLUMN position")
             db.execute("ALTER TABLE items DROP COLUMN position")
             db.execute("ALTER TABLE items DROP COLUMN details")
+            db.execute("ALTER TABLE daily_tasks DROP COLUMN position")
             db.execute("PRAGMA user_version = 2")
         with self.open_app() as client:
             self.assertEqual(client.get("/api/categories").json()[:2], ["בדיקה", "אישי"])

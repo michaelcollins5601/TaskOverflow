@@ -12,7 +12,6 @@ function button(label, className, symbol) {
   control.type = "button";
   control.className = className;
   control.setAttribute("aria-label", label);
-  control.title = label;
   control.append(icon(symbol));
   return control;
 }
@@ -196,9 +195,9 @@ export function setupTasks(items, categories, journal) {
       const action = item.finished ? t("restore") : t("complete");
       toggle.title = action;
       toggle.setAttribute("aria-label", action + " " + item.name);
-      move.title = t("move");
+      move.dataset.tip = t("move");
       move.setAttribute("aria-label", t("moveTask") + item.name);
-      trash.title = t("deleteTask");
+      trash.dataset.tip = t("deleteActivity");
       trash.setAttribute("aria-label", t("deleteTaskLabel") + item.name);
       name.setAttribute("aria-label", t("openTask") + item.name);
       const noteLabel = item.note ? t("editNoteFor") + item.name + ", " + item.note
@@ -238,12 +237,15 @@ export function setupTasks(items, categories, journal) {
       const label = categoryLabel(name, categories);
       title.append(icon(symbol), label);
       const plus = button(t("addIn") + label, "icon-button", "plus");
+      plus.dataset.tip = t("addToCategory");
       plus.onclick = () => composer.showForm(name, section, plus);
       const actions = document.createElement("div");
       actions.className = "group-actions";
       const trash = button(t("deleteCategory") + label, "delete", "trash");
+      trash.dataset.tip = t("deleteCategory").trim();
       trash.onclick = () => confirmCategory(name);
       const pencil = button(t("renameCategory") + label, "rename icon-button", "art");
+      pencil.dataset.tip = t("renameCategory").trim();
       pencil.onclick = () => rename(name);
       actions.append(pencil, trash, plus);
       title.tabIndex = 0;

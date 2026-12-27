@@ -2,6 +2,7 @@ import { moveDailyTask, remove, save } from "./api.js";
 import { confirmDeletion } from "./deletion.js";
 import { locale, t } from "./i18n.js";
 import { icon } from "./icons.js";
+import { setupPlanOrdering } from "./ordering.js";
 import { editTask } from "./task-editor.js";
 
 export function setupPlan(items, categories, time, tasks) {
@@ -12,7 +13,14 @@ export function setupPlan(items, categories, time, tasks) {
   const add = section.querySelector("#add-daily");
   const status = section.querySelector("#plan-status");
   let moving = false;
-  const path = task => "/api/days/" + time.dateTime + "/plan/" + task.id;
+  const planPath = () => "/api/days/" + time.dateTime + "/plan";
+  const path = task => planPath() + "/" + task.id;
+
+  setupPlanOrdering(list, () => tasks, task => {
+    save(planPath() + "/order", tasks.map(item => item.id));
+    render();
+    list.children[tasks.indexOf(task)].querySelector(".plan-name").focus();
+  });
 
   function progress() {
     meter.hidden = !tasks.length;
@@ -61,6 +69,7 @@ export function setupPlan(items, categories, time, tasks) {
     list.replaceChildren();
     for (const task of tasks) {
       const row = document.createElement("li");
+      row.dataset.id = task.id;
       const check = document.createElement("input");
       check.type = "checkbox";
       check.checked = task.finished;
@@ -74,6 +83,8 @@ export function setupPlan(items, categories, time, tasks) {
       };
       const name = document.createElement("button");
       name.className = "plan-name";
+      name.title = t("dragTask") + task.name;
+      name.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
       name.setAttribute("aria-haspopup", "dialog");
       const label = document.createElement("bdi");
       label.textContent = task.name;

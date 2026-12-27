@@ -110,7 +110,11 @@ export async function readPlan(path) {
   const tasks = new Map((await read(path)).map(task => [task.id, task]));
   for (const edit of edits) {
     const id = edit.path.slice(path.length + 1);
-    if (edit.method === "DELETE") tasks.delete(id);
+    if (id === "order") {
+      const order = JSON.parse(edit.body).map(key => tasks.get(key)).filter(Boolean);
+      for (const task of order) tasks.delete(task.id);
+      for (const task of order) tasks.set(task.id, task);
+    } else if (edit.method === "DELETE") tasks.delete(id);
     else tasks.set(id, JSON.parse(edit.body));
   }
   return [...tasks.values()];

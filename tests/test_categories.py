@@ -117,6 +117,7 @@ class CategoryTests(AppTest):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("ALTER TABLE categories DROP COLUMN icon")
             db.execute("ALTER TABLE items DROP COLUMN details")
+            db.execute("ALTER TABLE daily_tasks DROP COLUMN position")
             db.execute("PRAGMA user_version = 3")
         with self.open_app() as client:
             icons = self.icons(client)
