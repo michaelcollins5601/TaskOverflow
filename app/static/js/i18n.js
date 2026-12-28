@@ -1,9 +1,9 @@
 import { messages } from "./messages.js";
 
-const preference = "task-manager.language";
+const preference = "taskoverflow.language";
 let english = false;
 try {
-  english = localStorage.getItem(preference) === "en";
+  english = (localStorage.getItem(preference) ?? localStorage.getItem("task-manager.language")) === "en";
 } catch {
   // Private browser settings can restrict storage. Switching still works.
 }

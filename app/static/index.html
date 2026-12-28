@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title data-text="pageTitle"></title>
+  <title>TaskOverflow</title>
   <link rel="icon" href="/static/v2/check.svg" type="image/svg+xml">
   <script src="/static/v2/js/theme.js"></script>
   <link rel="stylesheet" href="/static/v2/css/theme.css">
@@ -21,9 +21,9 @@
     <button type="button" data-text="retry"></button>
   </div>
   <main hidden>
-    <section id="tasks" aria-labelledby="list-title">
+    <section id="tasks" data-aria-label="tasks">
       <header class="list-header">
-        <h1 id="list-title" data-text="tasks"></h1>
+        <h1 id="list-title" dir="ltr">TaskOverflow</h1>
         <div class="list-actions">
           <a class="jump" href="#journal" data-aria-label="toJournal"><span data-icon="calendar"></span><span data-text="journalLink"></span></a>
           <div class="theme-picker">

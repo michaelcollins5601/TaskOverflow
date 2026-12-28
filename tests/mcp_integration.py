@@ -61,7 +61,7 @@ async def main():
             [ROOT / ".venv/bin/python", "-m", "uvicorn", "app.main:app",
              "--fd", str(sock.fileno()), "--no-access-log"],
             pass_fds=(sock.fileno(),), cwd=ROOT,
-            env={**os.environ, "TASK_MANAGER_DB": str(Path(folder) / "test.sqlite3")},
+            env={**os.environ, "TASKOVERFLOW_DB": str(Path(folder) / "test.sqlite3")},
         )
         try:
             async with httpx.AsyncClient(trust_env=False) as client:
@@ -75,10 +75,11 @@ async def main():
                         await asyncio.sleep(.05)
                 else:
                     raise RuntimeError("Test API did not start")
-            params = StdioServerParameters(command=sys.executable, args=["-I", str(ROOT / "task_manager_mcp.py")],
-                                           env={"TASK_MANAGER_PORT": str(port)})
+            params = StdioServerParameters(command=sys.executable, args=["-I", str(ROOT / "taskoverflow_mcp.py")],
+                                           env={"TASKOVERFLOW_PORT": str(port)})
             async with stdio_client(params) as streams, ClientSession(*streams) as session:
-                await session.initialize()
+                info = await session.initialize()
+                assert info.serverInfo.name == "TaskOverflow"
                 await exercise(session)
         finally:
             api.terminate()

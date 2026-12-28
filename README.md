@@ -1,4 +1,4 @@
-# Personal Task Manager
+# TaskOverflow
 
 Keep long-term tasks, today's checklist and a daily journal in one place. Link **Run 3 km** to **Train for a 5K**, check off today's run and keep the bigger goal open.
 
@@ -6,7 +6,7 @@ The app runs on your computer in **Hebrew or English**. After setup, it works of
 
 [macOS setup](#macos) · [Windows setup](#windows) · [Start again](#start-again) · [Back up your data](#back-up-your-data)
 
-![Example task list and daily journal showing two of three daily tasks completed and linked to longer-term goals](docs/preview.png)
+![TaskOverflow task list and daily journal showing two of three daily tasks completed and linked to longer-term goals](docs/preview.png)
 
 ## Quick start
 
@@ -57,7 +57,7 @@ Return to [the local app](http://127.0.0.1:8765/). If you see an “address alre
 
 The app opens in Hebrew by default. Select **EN** at the top for English. A new database starts with six categories and no tasks or journal entries.
 
-1. Under **Tasks & activities**, choose **Add**, enter *Train for a 5K*, choose **Sports & fitness** and press Enter.
+1. At the top of **TaskOverflow**, choose **Add**, enter *Train for a 5K*, choose **Sports & fitness** and press Enter.
 2. Under **Daily plan**, choose **Add task**, enter *Run 3 km* and link it to *Train for a 5K*. Save it, then check it off to update today's progress.
 3. Under **Daily activities**, select *Train for a 5K* to record the activity. Write a **Daily summary** and rate the day with the stars.
 
@@ -137,10 +137,12 @@ The server only listens on this computer. Tasks and journal entries live in a lo
 
 | System | Default database file |
 | --- | --- |
-| macOS / Linux | `~/.local/share/task-manager/tasks.sqlite3` |
-| Windows | `%USERPROFILE%\.local\share\task-manager\tasks.sqlite3` |
+| macOS / Linux | `~/.local/share/taskoverflow/tasks.sqlite3` |
+| Windows | `%USERPROFILE%\.local\share\taskoverflow\tasks.sqlite3` |
 
-**To make a backup**, wait for edits to save, stop the server and copy the file to a private location outside the repository. If you set `TASK_MANAGER_DB`, back up the file at that path instead.
+Existing installations keep using the file in the original `task-manager` directory if there is no database in `taskoverflow`. The original `TASK_MANAGER_DB` setting also works when `TASKOVERFLOW_DB` is unset.
+
+**To make a backup**, wait for edits to save, stop the server and copy the file to a private location outside the repository. If you set `TASKOVERFLOW_DB`, back up the file at that path instead.
 
 Use one editing tab at a time. Tabs can overwrite each other's changes. If a save fails, select **Retry** before refreshing or closing the tab.
 
@@ -166,7 +168,7 @@ After setup, run the tests with temporary databases.
 
 ## Optional local Codex integration (macOS and Linux)
 
-Keep the Task Manager API running on 127.0.0.1:8765. Codex launches a separate
+Keep the TaskOverflow API running on 127.0.0.1:8765. Codex launches a separate
 stdio process for the nine chat tools. The bridge opens no listening port.
 Information returned by tools becomes part of your Codex conversation.
 
@@ -176,9 +178,11 @@ the server for your user across projects. Repeat registration if the folder move
 ```sh
 python3 -m venv .venv-mcp
 .venv-mcp/bin/python -m pip install -r requirements-mcp.txt
-codex mcp add task_manager -- "$(pwd -P)/.venv-mcp/bin/python" -I "$(pwd -P)/task_manager_mcp.py"
-codex mcp get task_manager
+codex mcp add taskoverflow -- "$(pwd -P)/.venv-mcp/bin/python" -I "$(pwd -P)/taskoverflow_mcp.py"
+codex mcp get taskoverflow
 ```
+
+If you previously registered the bridge as `task_manager`, run `codex mcp remove task_manager` after verifying the new registration to avoid duplicate tools.
 
 Start a new Codex conversation and ask “What is on my daily plan today?”
 You can search and edit tasks, complete or reopen them, move unfinished daily
@@ -190,4 +194,4 @@ the same record simultaneously because the API saves whole records.
 
 Run `.venv-mcp/bin/python tests/mcp_integration.py` with both virtual environments
 installed to exercise the tools against a temporary database.
-Remove the registration with `codex mcp remove task_manager`.
+Remove the registration with `codex mcp remove taskoverflow`.

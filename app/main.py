@@ -26,7 +26,7 @@ def create_app(db_path: Path = DEFAULT_DB) -> FastAPI:
         initialize(db_path)
         yield
 
-    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="TaskOverflow", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.db_path = db_path
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.include_router(categories.router)
@@ -46,4 +46,4 @@ def create_app(db_path: Path = DEFAULT_DB) -> FastAPI:
     return app
 
 
-app = create_app(Path(os.getenv("TASK_MANAGER_DB", DEFAULT_DB)).expanduser())
+app = create_app(Path(os.getenv("TASKOVERFLOW_DB", os.getenv("TASK_MANAGER_DB", DEFAULT_DB))).expanduser())

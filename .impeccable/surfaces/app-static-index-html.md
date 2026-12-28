@@ -5,7 +5,7 @@ primary_target: "app/static/index.html"
 related_targets: []
 ---
 
-# Personal list and daily journal
+# TaskOverflow
 
 Mode is Operate. Follow the agreed Hebrew desktop concept and adapt to small screens.
 

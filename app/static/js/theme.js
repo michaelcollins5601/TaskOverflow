@@ -1,11 +1,11 @@
 // Apply a saved override before first paint. In system mode the browser
 // follows changes to the OS appearance through CSS color-scheme.
 (() => {
-  const key = "task-manager.theme";
+  const key = "taskoverflow.theme";
   const root = document.documentElement;
   let theme = "system";
   try {
-    const stored = localStorage.getItem(key);
+    const stored = localStorage.getItem(key) ?? localStorage.getItem("task-manager.theme");
     if (stored === "light" || stored === "dark") theme = stored;
   } catch {
     // Browser storage can be disabled.

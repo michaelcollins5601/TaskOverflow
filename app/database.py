@@ -8,8 +8,16 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-DEFAULT_DB = Path.home() / ".local" / "share" / "task-manager" / "tasks.sqlite3"
 
+def default_database(home: Path) -> Path:
+    data = home / ".local" / "share"
+    current = data / "taskoverflow" / "tasks.sqlite3"
+    legacy = data / "task-manager" / "tasks.sqlite3"
+    # Keep existing installations and their backups together.
+    return legacy if not current.exists() and legacy.is_file() else current
+
+
+DEFAULT_DB = default_database(Path.home())
 
 DEFAULT_ICONS = {
     "אישי": "home", "עבודה": "work", "לימודים ותרגול": "book",

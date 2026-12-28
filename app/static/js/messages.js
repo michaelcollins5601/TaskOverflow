@@ -7,7 +7,6 @@ export const messages = {
   systemTheme: ["לפי הגדרות המחשב", "Use system setting"],
   lightTheme: ["בהיר", "Light"],
   darkTheme: ["כהה", "Dark"],
-  pageTitle: ["משימות ויומן יומי", "Tasks and daily journal"],
   retry: ["ניסיון חוזר", "Retry"],
   tasks: ["קטגוריות ופעילויות", "Categories & Activities"],
   toJournal: ["ליומן היומי", "Go to journal"],

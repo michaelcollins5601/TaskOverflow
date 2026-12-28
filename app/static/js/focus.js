@@ -143,6 +143,7 @@ export function openFocus(task, parent, path, refresh) {
     if (run) return tick(true);
     if (!custom.disabled && !custom.reportValidity()) return;
     if (!navigator.locks) return start();
+    // Share the lock with tabs opened before the TaskOverflow rename.
     navigator.locks.request("task-manager-focus", { ifAvailable: true }, lock => {
       if (signal.aborted) return;
       if (!lock) {
