@@ -29,6 +29,21 @@
 body, h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.025em; }
+#list-title {
+  display: flex;
+  align-items: center;
+  gap: 0.29em;
+  font-family: "Avenir Next", Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  color: light-dark(#13251f, var(--ink));
+}
+#list-title::before {
+  content: "";
+  width: 1.28em;
+  height: 1.28em;
+  background: url("../cards.svg") center / contain no-repeat;
+}
 h2 { font-size: 1.375rem; }
 button, select, input { color: inherit; font: inherit; min-width: 0; }
 input, select {
